@@ -5,6 +5,7 @@ from matplotlib.animation import FuncAnimation
 from simulation.fish import Fish
 from simulation.duck import Duck
 from estimation.baseline import LatestMeasurementEstimator
+from estimation.kalman import KalmanFilter
 from simulation.controllers import PDController
 from simulation.bubbles import BubbleSensor
 
@@ -15,7 +16,10 @@ sensor = BubbleSensor(noise_std=0.3)
 
 duck = Duck(position=[2, 2], velocity=[0, 0])
 duck_controller = PDController(kp=9.0, kd=6.0)
-estimator = LatestMeasurementEstimator()
+estimator = KalmanFilter(
+    acceleration_noise_std=5.0,
+    measurement_noise_std=0.3
+)
 
 
 bubble_interval = 0.2
@@ -84,6 +88,9 @@ def update_frame(frame):
         )
 
         duck.update(dt, duck_acceleration)
+    
+    # Estimator prediction
+    estimator.predict(dt)
 
     # Bubble generation
     time_since_bubble += dt
