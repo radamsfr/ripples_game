@@ -107,3 +107,10 @@ class KalmanFilter:
             return None
 
         return self._estimated_state[2:4].copy()
+    
+    @property
+    def position_covariance(self):
+        if self.P is None:
+            return None
+
+        return self.P[:2, :2].copy()

@@ -1,6 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
+from matplotlib.patches import Ellipse
+
+from visualization.uncertainty import compute_covariance_ellipse
 
 from simulation.fish import Fish
 from simulation.duck import Duck
@@ -47,7 +50,7 @@ duck_marker, = ax.plot(
     markersize=14, label="Duck"
 )
 estimate_marker, = ax.plot(
-    [], [], "x", color="red",
+    [], [], "o", color="#FFDBBB",
     markersize=8, label="Estimate"
 )
 bubble_marker = ax.scatter(
@@ -57,6 +60,19 @@ bubble_marker = ax.scatter(
     edgecolors="lightcyan",
     alpha=0.7
 )
+uncertainty_ellipse = Ellipse(
+    xy=(0, 0),
+    width=0,
+    height=0,
+    angle=0,
+    facecolor="lightcyan",
+    edgecolor="white",
+    alpha=0.2,
+    linestyle="--",
+    linewidth=1.5
+)
+ax.add_patch(uncertainty_ellipse)
+uncertainty_ellipse.set_visible(False)
 
 def on_mouse_move(event):
     if event.inaxes == ax:
@@ -131,13 +147,30 @@ def update_frame(frame):
             [estimated_position[0]],
             [estimated_position[1]]
         )
+        
+        # Compute the covariance ellipse for visualization
+        position_covariance = estimator.position_covariance
+
+        if position_covariance is not None:
+            width, height, angle = compute_covariance_ellipse(position_covariance)
+
+            uncertainty_ellipse.set_visible(True)
+            uncertainty_ellipse.set_center(estimated_position)
+            uncertainty_ellipse.set_width(width)
+            uncertainty_ellipse.set_height(height)
+            uncertainty_ellipse.set_angle(angle)
+        else:
+            uncertainty_ellipse.set_visible(False)
+    else:
+        uncertainty_ellipse.set_visible(False)
 
     return (
         fish_marker,
         target_marker,
         bubble_marker,
         duck_marker,
-        estimate_marker
+        estimate_marker,
+        uncertainty_ellipse
     )
 
 animation = FuncAnimation(
