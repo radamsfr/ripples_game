@@ -18,7 +18,12 @@ from simulation.trajectories import circular_trajectory
 simulation_time = 0.0
 cursor_in_pond = False
 duck_pov = False
+show_params = False
 
+parameter_axes = []
+parameter_widgets = []
+
+# Simulation objects
 fish = Fish(position=[5, 5], velocity=[0, 0])
 fish_controller = PDController(kp=64.0, kd=16.0)
 sensor = BubbleSensor(noise_std=0.3)
@@ -30,12 +35,14 @@ estimator = KalmanFilter(
     measurement_noise_std=0.3
 )
 
-
 bubble_interval = 0.2
 time_since_bubble = 0.0
 num_total_bubbles = 10
 
 bubble_positions = []
+
+pond_layout_closed = [0.10, 0.15, 0.80, 0.75]
+pond_layout_open = [0.05, 0.15, 0.50, 0.75]
 
 
 target_position = np.array([5.0, 5.0])  #initial target position
@@ -80,15 +87,31 @@ uncertainty_ellipse = Ellipse(
 ax.add_patch(uncertainty_ellipse)
 uncertainty_ellipse.set_visible(False)
 
-# Parameters tab
+# Buttons
 fig.subplots_adjust(bottom=0.15)
 
-duck_pov_ax = fig.add_axes([0.40, 0.04, 0.20, 0.05])
+duck_pov_ax = fig.add_axes([0.15, 0.04, 0.20, 0.05])
 
 duck_pov_button = Button(
     duck_pov_ax,
     "Duck POV"
 )
+
+params_button_ax = fig.add_axes([0.625, 0.04, 0.25, 0.05])
+
+params_button = Button(
+    params_button_ax,
+    "Adjust the params"
+)
+
+# Parameter adjustment axes
+placeholder_ax = fig.add_axes([0.65, 0.25, 0.30, 0.50])
+placeholder_ax.set_title("Parameters")
+placeholder_ax.set_visible(show_params)
+placeholder_ax.set_xticks([])
+placeholder_ax.set_yticks([])
+
+parameter_axes.append(placeholder_ax)
 
 
 # Mouse event handlers
@@ -134,6 +157,40 @@ def toggle_duck_pov(event):
     fig.canvas.draw_idle()
 
 duck_pov_button.on_clicked(toggle_duck_pov)
+
+def toggle_params(event):
+    global show_params
+
+    show_params = not show_params
+
+    if show_params:
+        ax.set_position(pond_layout_open)
+        ax.apply_aspect()
+
+        pond_bbox = ax.get_position()
+
+        placeholder_ax.set_position([
+            0.65,
+            pond_bbox.y0,
+            0.30,
+            pond_bbox.height
+        ])
+    else:
+        ax.set_position(pond_layout_closed)
+
+    for parameter_ax in parameter_axes:
+        parameter_ax.set_visible(show_params)
+
+    for widget in parameter_widgets:
+        widget.set_active(show_params)
+
+    params_button.label.set_text(
+        "Adjust the params" if not show_params else "Hide params"
+    )
+
+    fig.canvas.draw_idle()
+
+params_button.on_clicked(toggle_params)
 
 
 def update_frame(frame):
@@ -243,7 +300,7 @@ animation = FuncAnimation(
     fig,
     update_frame,
     interval=dt * 1000,
-    blit=True,
+    blit=False,
     cache_frame_data=False
 )
 
