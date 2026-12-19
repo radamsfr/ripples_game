@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
-from matplotlib.patches import Ellipse
+from matplotlib.patches import Circle, Ellipse, Polygon, Wedge
 from matplotlib.widgets import Button
 
 from visualization.uncertainty import compute_covariance_ellipse
@@ -56,23 +56,45 @@ ax.set_aspect("equal")
 ax.set_facecolor("#428b85")
 ax.set_title("Ripples - Fish Simulation")
 
-fish_marker, = ax.plot([], [], "o", color="orange", markersize=12)
-target_marker, = ax.plot([], [], "+", color="white", markersize=10)
-duck_marker, = ax.plot(
-    [], [], "o", color="gold",
-    markersize=14, label="Duck"
+# Visual dimensions in pond units (not screen points)
+fish_radius = 0.14
+duck_radius = 0.16
+estimate_radius = 0.09
+bubble_radius = 0.065
+bubble_ring_width = 0.018
+target_half_length = 0.12
+target_half_width = 0.012
+
+fish_marker = Circle(fish.position, fish_radius, facecolor="orange", edgecolor="none", zorder=4)
+duck_marker = Circle(duck.position, duck_radius, facecolor="gold", edgecolor="none", zorder=4)
+estimate_marker = Circle(
+    (0, 0), estimate_radius, facecolor="#FFDBBB", edgecolor="none", visible=False, zorder=5
 )
-estimate_marker, = ax.plot(
-    [], [], "o", color="#FFDBBB",
-    markersize=8, label="Estimate"
+
+# A plus sign constructed in local pond coordinates
+l, w = target_half_length, target_half_width
+target_shape = np.array([
+    [-w, -l], [w, -l], [w, -w], [l, -w],
+    [l, w], [w, w], [w, l], [-w, l],
+    [-w, w], [-l, w], [-l, -w], [-w, -w]
+])
+target_marker = Polygon(
+    target_shape + target_position, closed=True,
+    facecolor="white", edgecolor="none", zorder=5
 )
-bubble_marker = ax.scatter(
-    [], [],
-    s=30,
-    facecolors="none",
-    edgecolors="lightcyan",
-    alpha=0.7
-)
+
+# Reuse a fixed pool of hollow bubble patches
+bubble_markers = [
+    Wedge((0, 0), bubble_radius, 0, 360, width=bubble_ring_width,
+          facecolor="lightcyan", edgecolor="none", alpha=0.7,
+          visible=False, zorder=3)
+    for _ in range(num_total_bubbles)
+]
+
+for marker in [fish_marker, duck_marker, estimate_marker,
+               target_marker, *bubble_markers]:
+    ax.add_patch(marker)
+
 uncertainty_ellipse = Ellipse(
     xy=(0, 0),
     width=0,
@@ -82,7 +104,8 @@ uncertainty_ellipse = Ellipse(
     edgecolor="white",
     alpha=0.2,
     linestyle="--",
-    linewidth=1.5
+    linewidth=1.5,
+    zorder=2
 )
 ax.add_patch(uncertainty_ellipse)
 uncertainty_ellipse.set_visible(False)
@@ -112,6 +135,29 @@ placeholder_ax.set_xticks([])
 placeholder_ax.set_yticks([])
 
 parameter_axes.append(placeholder_ax)
+
+
+# Keep the panel aligned and the ellipse outline proportional on resize
+def update_pond_layout():
+    ax.set_position(pond_layout_open if show_params else pond_layout_closed)
+    ax.apply_aspect()
+
+    pond_bbox = ax.get_position()
+    if show_params:
+        placeholder_ax.set_position([0.65, pond_bbox.y0, 0.30, pond_bbox.height])
+
+    # Matplotlib linewidths use points; convert a pond-unit width to points
+    pixels_per_unit = ax.bbox.width / abs(ax.get_xlim()[1] - ax.get_xlim()[0])
+    uncertainty_ellipse.set_linewidth(0.035 * pixels_per_unit * 72 / fig.dpi)
+
+
+def on_resize(event):
+    update_pond_layout()
+    fig.canvas.draw_idle()
+
+
+update_pond_layout()
+fig.canvas.mpl_connect("resize_event", on_resize)
 
 
 # Mouse event handlers
@@ -163,20 +209,7 @@ def toggle_params(event):
 
     show_params = not show_params
 
-    if show_params:
-        ax.set_position(pond_layout_open)
-        ax.apply_aspect()
-
-        pond_bbox = ax.get_position()
-
-        placeholder_ax.set_position([
-            0.65,
-            pond_bbox.y0,
-            0.30,
-            pond_bbox.height
-        ])
-    else:
-        ax.set_position(pond_layout_closed)
+    update_pond_layout()
 
     for parameter_ax in parameter_axes:
         parameter_ax.set_visible(show_params)
@@ -248,29 +281,22 @@ def update_frame(frame):
         bubble_positions.pop(0)
 
     # Visualization
-    if bubble_positions:
-        bubble_marker.set_offsets(np.array(bubble_positions))
+    for index, marker in enumerate(bubble_markers):
+        visible = index < len(bubble_positions)
+        marker.set_visible(visible)
+        if visible:
+            marker.set_center(tuple(bubble_positions[index]))
 
-    fish_marker.set_data(
-        [fish.position[0]], [fish.position[1]]
-    )
+    fish_marker.set_center(fish.position)
+    target_marker.set_xy(target_shape + target_position)
+    duck_marker.set_center(duck.position)
 
-    target_marker.set_data(
-        [target_position[0]], [target_position[1]]
-    )
-
-    duck_marker.set_data(
-        [duck.position[0]], [duck.position[1]]
-    )
-    
     estimated_position = estimator.estimated_position
+    estimate_marker.set_visible(estimated_position is not None)
 
     if estimated_position is not None:
-        estimate_marker.set_data(
-            [estimated_position[0]],
-            [estimated_position[1]]
-        )
-        
+        estimate_marker.set_center(estimated_position)
+
         # Compute the covariance ellipse for visualization
         position_covariance = estimator.position_covariance
 
@@ -290,7 +316,7 @@ def update_frame(frame):
     return (
         fish_marker,
         target_marker,
-        bubble_marker,
+        *bubble_markers,
         duck_marker,
         estimate_marker,
         uncertainty_ellipse
