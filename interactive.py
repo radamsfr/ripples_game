@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from matplotlib.patches import Ellipse
+from matplotlib.widgets import Button
 
 from visualization.uncertainty import compute_covariance_ellipse
 
@@ -13,8 +14,10 @@ from simulation.controllers import PDController
 from simulation.bubbles import BubbleSensor
 from simulation.trajectories import circular_trajectory
 
+# Simulation variables
 simulation_time = 0.0
 cursor_in_pond = False
+duck_pov = False
 
 fish = Fish(position=[5, 5], velocity=[0, 0])
 fish_controller = PDController(kp=64.0, kd=16.0)
@@ -77,6 +80,16 @@ uncertainty_ellipse = Ellipse(
 ax.add_patch(uncertainty_ellipse)
 uncertainty_ellipse.set_visible(False)
 
+# Parameters tab
+fig.subplots_adjust(bottom=0.15)
+
+duck_pov_ax = fig.add_axes([0.40, 0.04, 0.20, 0.05])
+
+duck_pov_button = Button(
+    duck_pov_ax,
+    "Duck POV"
+)
+
 
 # Mouse event handlers
 def on_mouse_move(event):
@@ -106,6 +119,21 @@ def on_figure_leave(event):
     cursor_in_pond = False
 
 fig.canvas.mpl_connect("figure_leave_event", on_figure_leave)
+
+
+# Button event handlers
+def toggle_duck_pov(event):
+    global duck_pov
+
+    duck_pov = not duck_pov
+
+    fish_marker.set_visible(not duck_pov)
+    target_marker.set_visible(not duck_pov)
+    duck_pov_button.label.set_text("Duck POV" if not duck_pov else "Show Fish")
+
+    fig.canvas.draw_idle()
+
+duck_pov_button.on_clicked(toggle_duck_pov)
 
 
 def update_frame(frame):
