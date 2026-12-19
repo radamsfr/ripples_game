@@ -11,7 +11,10 @@ from estimation.baseline import LatestMeasurementEstimator
 from estimation.kalman import KalmanFilter
 from simulation.controllers import PDController
 from simulation.bubbles import BubbleSensor
+from simulation.trajectories import circular_trajectory
 
+simulation_time = 0.0
+cursor_in_pond = False
 
 fish = Fish(position=[5, 5], velocity=[0, 0])
 fish_controller = PDController(kp=64.0, kd=16.0)
@@ -20,7 +23,7 @@ sensor = BubbleSensor(noise_std=0.3)
 duck = Duck(position=[2, 2], velocity=[0, 0])
 duck_controller = PDController(kp=9.0, kd=6.0)
 estimator = KalmanFilter(
-    acceleration_noise_std=5.0,
+    acceleration_noise_std=8.0,
     measurement_noise_std=0.3
 )
 
@@ -74,15 +77,50 @@ uncertainty_ellipse = Ellipse(
 ax.add_patch(uncertainty_ellipse)
 uncertainty_ellipse.set_visible(False)
 
+
+# Mouse event handlers
 def on_mouse_move(event):
     if event.inaxes == ax:
         target_position[:] = [event.xdata, event.ydata]
 
 fig.canvas.mpl_connect("motion_notify_event", on_mouse_move)
 
+def on_axes_enter(event):
+    global cursor_in_pond
+    
+    if event.inaxes == ax:
+        cursor_in_pond = True
+
+fig.canvas.mpl_connect("axes_enter_event", on_axes_enter)
+
+def on_axes_leave(event):
+    global cursor_in_pond
+    
+    if event.inaxes == ax:
+        cursor_in_pond = False
+
+fig.canvas.mpl_connect("axes_leave_event", on_axes_leave)
+
+def on_figure_leave(event):
+    global cursor_in_pond
+    cursor_in_pond = False
+
+fig.canvas.mpl_connect("figure_leave_event", on_figure_leave)
+
 
 def update_frame(frame):
-    global time_since_bubble
+    global time_since_bubble, simulation_time
+
+    simulation_time += dt
+
+    # Autonomous mode if the cursor is not in the pond
+    if not cursor_in_pond:
+        target_position[:] = circular_trajectory(
+            simulation_time,
+            center=(5.0, 5.0),
+            radius=3.0,
+            angular_frequency=1.0
+        )
 
     # Fish dynamics
     fish_acceleration = fish_controller.compute_acceleration(
