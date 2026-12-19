@@ -1,0 +1,108 @@
+import numpy as np
+
+from simulation.fish import Fish
+from simulation.duck import Duck
+from simulation.controllers import PDController
+from simulation.bubbles import BubbleSensor
+from simulation.trajectories import circular_trajectory
+from estimation.kalman import KalmanFilter
+
+
+class RipplesSimulation:
+    def __init__(self):
+        # Simulation timing
+        self.simulation_time = 0.0
+        self.time_since_bubble = 0.0
+
+        # Fish
+        self.fish = Fish(position=[5, 5], velocity=[0, 0])
+        self.fish_controller = PDController(kp=64.0, kd=16.0)
+
+        # Duck
+        self.duck = Duck(position=[2, 2], velocity=[0, 0])
+        self.duck_controller = PDController(kp=9.0, kd=6.0)
+
+        # Sensor
+        self.sensor = BubbleSensor(noise_std=0.3)
+
+        # Estimator
+        self.estimator = KalmanFilter(
+            acceleration_noise_std=8.0,
+            measurement_noise_std=0.3
+        )
+
+        # Bubble configuration
+        self.bubble_interval = 0.2
+        self.num_total_bubbles = 10
+        self.bubble_positions = []
+
+        # Autonomous trajectory configuration
+        self.swimming_speed = 3.0
+        self.trajectory_center = (5.0, 5.0)
+        self.trajectory_radius = 3.0
+
+        # Fish target
+        self.target_position = np.array([5.0, 5.0])
+    
+    
+    def step(self, dt, target_position=None):
+        self.simulation_time += dt
+
+        self._update_target(target_position)
+        self._update_fish(dt)
+        self._update_duck(dt)
+
+        self.estimator.predict(dt)
+
+        self._update_measurements(dt)
+        
+    
+    def _update_target(self, target_position):
+        if target_position is None:
+            # Autonomous mode if the target position is not provided (e.g. cursor is not in the pond)
+            self.target_position[:] = circular_trajectory(
+                self.simulation_time,
+                center=self.trajectory_center,
+                radius=self.trajectory_radius,
+                angular_frequency=self.swimming_speed / self.trajectory_radius
+            )
+        else:
+            self.target_position[:] = target_position
+            
+    def _update_fish(self, dt):
+        fish_acceleration = self.fish_controller.compute_acceleration(
+            self.fish.position,
+            self.fish.velocity,
+            self.target_position
+        )
+
+        self.fish.update(dt, fish_acceleration)
+    
+    def _update_duck(self, dt):
+        estimated_fish_position = self.estimator.estimated_position
+        
+        if estimated_fish_position is not None:
+            duck_acceleration = self.duck_controller.compute_acceleration(
+                self.duck.position,
+                self.duck.velocity,
+                estimated_fish_position
+            )
+
+            self.duck.update(dt, duck_acceleration)
+        
+    
+    def _update_measurements(self, dt):
+        self.time_since_bubble += dt
+
+        if self.time_since_bubble >= self.bubble_interval:
+            bubble_measurement = self.sensor.measure(self.fish.state)
+
+            self.bubble_positions.append(bubble_measurement)
+
+            # Measurement incorporation
+            self.estimator.incorporate_measurement(bubble_measurement)
+
+            self.time_since_bubble -= self.bubble_interval
+
+        if len(self.bubble_positions) > self.num_total_bubbles:
+            self.bubble_positions.pop(0)
