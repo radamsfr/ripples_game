@@ -18,3 +18,8 @@ class BubbleSensor:
         observation = self.H @ state + noise
 
         return observation
+
+    def set_noise_std(self, noise_std):
+        self.noise_std = noise_std
+
+        self.R = np.eye(2) * noise_std**2

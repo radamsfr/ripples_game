@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from matplotlib.patches import Circle, Ellipse, Polygon, Wedge
-from matplotlib.widgets import Button
+from matplotlib.widgets import Button, Slider
 
 from visualization.uncertainty import compute_covariance_ellipse
 
@@ -128,13 +128,29 @@ params_button = Button(
 )
 
 # Parameter adjustment axes
-placeholder_ax = fig.add_axes([0.65, 0.25, 0.30, 0.50])
-placeholder_ax.set_title("Parameters")
-placeholder_ax.set_visible(show_params)
-placeholder_ax.set_xticks([])
-placeholder_ax.set_yticks([])
+bubble_spread_ax = fig.add_axes([0.65, 0.60, 0.25, 0.025])
 
-parameter_axes.append(placeholder_ax)
+bubble_spread_slider = Slider(
+    ax=bubble_spread_ax,
+    label="",
+    valmin=0.0,
+    valmax=2.0,
+    valinit=sensor.noise_std,
+    valstep=0.05,
+    valfmt="%.2f"
+)
+
+bubble_spread_ax.set_title(
+    "Bubble spread (Sensor noise)",
+    fontsize=10,
+    loc="left"
+)
+
+parameter_axes.append(bubble_spread_ax)
+parameter_widgets.append(bubble_spread_slider)
+
+bubble_spread_ax.set_visible(show_params)
+bubble_spread_slider.set_active(show_params)
 
 
 # Keep the panel aligned and the ellipse outline proportional on resize
@@ -144,7 +160,12 @@ def update_pond_layout():
 
     pond_bbox = ax.get_position()
     if show_params:
-        placeholder_ax.set_position([0.65, pond_bbox.y0, 0.30, pond_bbox.height])
+        bubble_spread_ax.set_position([
+            0.65,
+            pond_bbox.y1 - 0.06,
+            0.25,
+            0.025
+        ])
 
     # Matplotlib linewidths use points; convert a pond-unit width to points
     pixels_per_unit = ax.bbox.width / abs(ax.get_xlim()[1] - ax.get_xlim()[0])
@@ -224,6 +245,13 @@ def toggle_params(event):
     fig.canvas.draw_idle()
 
 params_button.on_clicked(toggle_params)
+
+
+# Slider event handlers
+def on_bubble_spread_change(value):
+    sensor.set_noise_std(value)
+
+bubble_spread_slider.on_changed(on_bubble_spread_change)
 
 
 def update_frame(frame):
