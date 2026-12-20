@@ -8,147 +8,151 @@ from visualization.pond import PondRenderer
 from visualization.parameter_panel import ParameterPanel
 from simulation.engine import RipplesSimulation
 
-simulation = RipplesSimulation()
-dt = 0.02
-cursor_in_pond = False
-duck_pov = False
+class RipplesApp:
+    def __init__(self):
+        # Configuration
+        self.dt = 0.02
+        self.steps_per_frame = 2
 
-cursor_position = np.array([5.0, 5.0])
+        self.pond_layout_closed = [0.10, 0.15, 0.80, 0.75]
+        self.pond_layout_open = [0.05, 0.15, 0.50, 0.75]
 
-### Visualization setup
-pond_layout_closed = [0.10, 0.15, 0.80, 0.75]
-pond_layout_open = [0.05, 0.15, 0.50, 0.75]
+        # Interaction state
+        self.cursor_in_pond = False
+        self.fish_is_visible = True
+        self.cursor_position = np.array([5.0, 5.0])
 
-fig, ax = plt.subplots(figsize=(8, 8))
-renderer = PondRenderer(ax, simulation)
-parameter_panel = ParameterPanel(fig)
+        # Simulation
+        self.simulation = RipplesSimulation()
 
-# Buttons
-fig.subplots_adjust(bottom=0.15)
+        # Visualization
+        self.fig, self.ax = plt.subplots(figsize=(8, 8))
+        self.fig.subplots_adjust(bottom=0.15)
 
-duck_pov_ax = fig.add_axes([0.15, 0.04, 0.20, 0.05])
+        self.renderer = PondRenderer(self.ax, self.simulation)
+        self.parameter_panel = ParameterPanel(self.fig)
 
-duck_pov_button = Button(
-    duck_pov_ax,
-    "Duck POV"
-)
+        # Application setup
+        self._setup_buttons()
+        self._setup_parameters()
+        self._connect_events()
+        self._update_pond_layout()
 
-params_button_ax = fig.add_axes([0.625, 0.04, 0.25, 0.05])
+        self.animation = None
+        
+    def _setup_buttons(self):
+        # Duck POV button
+        duck_pov_ax = self.fig.add_axes([0.125, 0.04, 0.20, 0.05])
+        self.duck_pov_button = Button(duck_pov_ax, "Duck POV")
+        self.duck_pov_button.on_clicked(self._toggle_duck_pov)
 
-params_button = Button(
-    params_button_ax,
-    "Adjust the params"
-)
+        # Parameter adjustment button
+        params_button_ax = self.fig.add_axes([0.625, 0.04, 0.25, 0.05])
+        self.params_button = Button(params_button_ax, "Adjust the params")
+        self.params_button.on_clicked(self._toggle_params)
 
-# Parameter adjustment axes
-parameter_panel.add_slider(
-    title="Bubble spread (Sensor noise)",
-    valmin=0.0,
-    valmax=2.0,
-    valinit=simulation.sensor.noise_std,
-    valstep=0.05,
-    valfmt="%.2f",
-    callback=simulation.sensor.set_noise_std
-)
+    def _setup_parameters(self):
+        self.parameter_panel.add_slider(
+            title="Bubble spread (Sensor noise)",
+            valmin=0.0,
+            valmax=2.0,
+            valinit=self.simulation.sensor.noise_std,
+            valstep=0.05,
+            valfmt="%.2f",
+            callback=self.simulation.sensor.set_noise_std
+        )
+        
+    def _update_pond_layout(self):
+        self.ax.set_position(
+            self.pond_layout_open if self.parameter_panel.visible else self.pond_layout_closed
+        )
+        self.ax.apply_aspect()
 
+        pond_bbox = self.ax.get_position()
+        if self.parameter_panel.visible:
+            self.parameter_panel.update_layout(pond_bbox)
 
-# Keep the panel aligned and the ellipse outline proportional on resize
-def update_pond_layout():
-    ax.set_position(pond_layout_open if parameter_panel.visible else pond_layout_closed)
-    ax.apply_aspect()
-
-    pond_bbox = ax.get_position()
-    if parameter_panel.visible:
-        parameter_panel.update_layout(pond_bbox)
-
-    renderer.update_scale()
-
-
-def on_resize(event):
-    update_pond_layout()
-    fig.canvas.draw_idle()
-
-
-update_pond_layout()
-fig.canvas.mpl_connect("resize_event", on_resize)
-
-
-### Event Handlers
-# Mouse event handlers
-def on_mouse_move(event):
-    if event.inaxes == ax:
-        cursor_position[:] = [event.xdata, event.ydata]
-
-fig.canvas.mpl_connect("motion_notify_event", on_mouse_move)
-
-def on_axes_enter(event):
-    global cursor_in_pond
+        self.renderer.update_scale()
     
-    if event.inaxes == ax:
-        cursor_in_pond = True
+    def _on_resize(self, event):
+        self._update_pond_layout()
+        self.fig.canvas.draw_idle()
+        
+    def _on_mouse_move(self, event):
+        if event.inaxes == self.ax:
+            self.cursor_position[:] = [event.xdata, event.ydata]
 
-fig.canvas.mpl_connect("axes_enter_event", on_axes_enter)
+    def _on_axes_enter(self, event):
+        if event.inaxes == self.ax:
+            self.cursor_in_pond = True
 
-def on_axes_leave(event):
-    global cursor_in_pond
+    def _on_axes_leave(self, event):
+        if event.inaxes == self.ax:
+            self.cursor_in_pond = False
+
+    def _on_figure_leave(self, event):
+        self.cursor_in_pond = False
     
-    if event.inaxes == ax:
-        cursor_in_pond = False
-
-fig.canvas.mpl_connect("axes_leave_event", on_axes_leave)
-
-def on_figure_leave(event):
-    global cursor_in_pond
-    cursor_in_pond = False
-
-fig.canvas.mpl_connect("figure_leave_event", on_figure_leave)
-
-
-# Button event handlers
-def toggle_duck_pov(event):
-    global duck_pov
-
-    duck_pov = not duck_pov
-
-    renderer.set_duck_pov(duck_pov)
-    duck_pov_button.label.set_text("Duck POV" if not duck_pov else "Show Fish")
-
-    fig.canvas.draw_idle()
-
-duck_pov_button.on_clicked(toggle_duck_pov)
-
-def toggle_params(event):
-    parameter_panel.set_visible(not parameter_panel.visible)
+    def _connect_events(self):
+        self.fig.canvas.mpl_connect(
+            "resize_event", self._on_resize
+        )
+        self.fig.canvas.mpl_connect(
+            "motion_notify_event", self._on_mouse_move
+        )
+        self.fig.canvas.mpl_connect(
+            "axes_enter_event", self._on_axes_enter
+        )
+        self.fig.canvas.mpl_connect(
+            "axes_leave_event", self._on_axes_leave
+        )
+        self.fig.canvas.mpl_connect(
+            "figure_leave_event", self._on_figure_leave
+        )
     
-    update_pond_layout()
+    
+    def _toggle_duck_pov(self, event):
+        self.fish_is_visible = not self.fish_is_visible
 
-    params_button.label.set_text(
-        "Adjust the params" if not parameter_panel.visible else "Hide the params"
-    )
-
-    fig.canvas.draw_idle()
-
-params_button.on_clicked(toggle_params)
-
-
-# Animation update function
-def update_frame(frame):
-    # Two simulation steps per rendered frame
-    for _ in range(2):
-        simulation.step(
-            dt,
-            target_position=cursor_position if cursor_in_pond else None
+        self.renderer.set_fish_visible(self.fish_is_visible)
+        self.duck_pov_button.label.set_text(
+            "Duck POV" if self.fish_is_visible else "Show Fish"
         )
 
-    renderer.update_frame(simulation)
+        self.fig.canvas.draw_idle()
+        
+    def _toggle_params(self, event):
+        self.parameter_panel.set_visible(not self.parameter_panel.visible)
+        self._update_pond_layout()
+
+        self.params_button.label.set_text(
+            "Adjust the params" if not self.parameter_panel.visible else "Hide the params"
+        )
+
+        self.fig.canvas.draw_idle()
+        
+    
+    def _update_frame(self, frame):
+        for _ in range(self.steps_per_frame):
+            self.simulation.step(
+                self.dt,
+                target_position=self.cursor_position if self.cursor_in_pond else None
+            )
+
+        self.renderer.update_frame(self.simulation)
+    
+    
+    def run(self):
+        self.animation = FuncAnimation(
+            self.fig,
+            self._update_frame,
+            interval=self.dt * 1000,
+            blit=False,
+            cache_frame_data=False
+        )
+        plt.show()
 
 
-animation = FuncAnimation(
-    fig,
-    update_frame,
-    interval=dt * 1000,
-    blit=False,
-    cache_frame_data=False
-)
-
-plt.show()
+if __name__ == "__main__":
+    app = RipplesApp()
+    app.run()

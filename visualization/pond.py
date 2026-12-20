@@ -118,9 +118,9 @@ class PondRenderer:
 
 
 
-    def set_duck_pov(self, enabled):
-        self.fish_marker.set_visible(not enabled)
-        self.target_marker.set_visible(not enabled)
+    def set_fish_visible(self, visible):
+        self.fish_marker.set_visible(visible)
+        self.target_marker.set_visible(visible)
 
 
     def update_scale(self):
