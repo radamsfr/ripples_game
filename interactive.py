@@ -98,6 +98,11 @@ class RipplesApp:
             callback=self.simulation.set_swimming_speed
         )
         
+        self.parameter_panel.add_button(
+            title="Reset params",
+            callback=self._reset_params
+        )
+        
     def _update_pond_layout(self):
         self.ax.set_position(
             self.pond_layout_open if self.parameter_panel.visible else self.pond_layout_closed
@@ -165,6 +170,10 @@ class RipplesApp:
             "Adjust the params" if not self.parameter_panel.visible else "Hide the params"
         )
 
+        self.fig.canvas.draw_idle()
+
+    def _reset_params(self, event):
+        self.parameter_panel.reset()
         self.fig.canvas.draw_idle()
         
     

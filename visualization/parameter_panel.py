@@ -1,12 +1,12 @@
-from matplotlib.widgets import Slider
+from matplotlib.widgets import Slider, Button
 
 
 class ParameterPanel:
     def __init__(self, fig):
         self.fig = fig
 
-        self.axes = []
-        self.widgets = []
+        self.sliders = []
+        self.buttons = []
         self.visible = False
 
         # Layout configuration
@@ -15,6 +15,10 @@ class ParameterPanel:
         self.slider_height = 0.025
         self.top_margin = 0.06
         self.vertical_spacing = 0.075
+        
+        self.button_height = 0.04
+        self.button_gap = 0.015
+
 
     def add_slider(
         self,
@@ -46,31 +50,69 @@ class ParameterPanel:
         ax.set_title(title, fontsize=10, loc="left")
         slider.on_changed(callback)
 
-        self.axes.append(ax)
-        self.widgets.append(slider)
+        self.sliders.append(slider)
         
         ax.set_visible(self.visible)
         slider.set_active(self.visible)
 
         return slider
+    
+    def add_button(self, title, callback):
+        ax = self.fig.add_axes([
+            self.left,
+            0.5,
+            self.width,
+            self.button_height
+        ])
 
-    def set_visible(self, visible):
-        self.visible = visible
-        for ax, widget in zip(self.axes, self.widgets):
-            ax.set_visible(visible)
-            widget.set_active(visible)
+        button = Button(
+            ax=ax,
+            label=title
+        )
+
+        button.on_clicked(callback)
+
+        self.buttons.append(button)
+
+        ax.set_visible(self.visible)
+        button.set_active(self.visible)
+
+        return button
+        
 
     def update_layout(self, pond_bbox):
-        vertical_pos = pond_bbox.y1 - self.top_margin - self.slider_height
+        # Position sliders vertically
+        vertical_pos = (pond_bbox.y1 - self.top_margin - self.slider_height)
 
-        for index, ax in enumerate(self.axes):
-            ax.set_position([
+        for index, slider in enumerate(self.sliders):
+            slider.ax.set_position([
                 self.left,
                 vertical_pos - index * self.vertical_spacing,
                 self.width,
                 self.slider_height
             ])
 
+        # Position buttons horizontally at the bottom
+        num_buttons = len(self.buttons)
+
+        if num_buttons > 0:
+            button_width = (self.width - (num_buttons - 1) * self.button_gap) / num_buttons
+
+            for index, button in enumerate(self.buttons):
+                button.ax.set_position([
+                    self.left + index * (button_width + self.button_gap),
+                    pond_bbox.y0,
+                    button_width,
+                    self.button_height
+                ])
+    
+    def set_visible(self, visible):
+        self.visible = visible
+
+        for widget in self.sliders + self.buttons:
+            widget.ax.set_visible(visible)
+            widget.set_active(visible)
+    
     def reset(self):
-        for widget in self.widgets:
-            widget.reset()
+        for slider in self.sliders:
+            slider.reset()
