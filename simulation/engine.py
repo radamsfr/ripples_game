@@ -40,13 +40,25 @@ class RipplesSimulation:
         self.swimming_speed = 3.0
         self.trajectory_center = (5.0, 5.0)
         self.trajectory_radius = 3.0
+        self.trajectory_angle = 0.0
 
         # Fish target
         self.target_position = np.array([5.0, 5.0])
     
     
+    def set_bubble_interval(self, interval):
+        self.bubble_interval = interval
+    
+    def set_swimming_speed(self, speed):
+        self.swimming_speed = speed
+    
+    
     def step(self, dt, target_position=None):
         self.simulation_time += dt
+        
+        self.trajectory_angle += (
+            self.swimming_speed / self.trajectory_radius
+        ) * dt
 
         self._update_target(target_position)
         self._update_fish(dt)
@@ -58,13 +70,12 @@ class RipplesSimulation:
         
     
     def _update_target(self, target_position):
+        # Autonomous mode if the target position is not provided (e.g. cursor is not in the pond)
         if target_position is None:
-            # Autonomous mode if the target position is not provided (e.g. cursor is not in the pond)
             self.target_position[:] = circular_trajectory(
-                self.simulation_time,
+                self.trajectory_angle,
                 center=self.trajectory_center,
-                radius=self.trajectory_radius,
-                angular_frequency=self.swimming_speed / self.trajectory_radius
+                radius=self.trajectory_radius
             )
         else:
             self.target_position[:] = target_position

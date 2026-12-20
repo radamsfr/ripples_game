@@ -2,12 +2,11 @@ import numpy as np
 
 
 def circular_trajectory(
-    time,
+    angle,
     center=(5.0, 5.0),
-    radius=3.0,
-    angular_frequency=0.5
+    radius=3.0
 ):
-    x = center[0] + radius * np.cos(angular_frequency * time)
-    y = center[1] + radius * np.sin(angular_frequency * time)
+    x = center[0] + radius * np.cos(angle)
+    y = center[1] + radius * np.sin(angle)
 
     return np.array([x, y])

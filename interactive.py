@@ -62,7 +62,7 @@ class RipplesApp:
             callback=self.simulation.sensor.set_noise_std
         )
         self.parameter_panel.add_slider(
-            title="Bubble uncertainty (Assumed sensor noise $\mathbf{R}$)",
+            title="Bubble uncertainty (Assumed sensor noise $\\mathbf{R}$)",
             valmin=0.05,
             valmax=2.0,
             valinit=self.simulation.estimator.measurement_noise_std,
@@ -71,13 +71,31 @@ class RipplesApp:
             callback=self.simulation.estimator.set_measurement_noise_std
         )
         self.parameter_panel.add_slider(
-            title="Fish unpredictability (Assumed process noise $\mathbf{Q}$)",
+            title="Fish unpredictability (Assumed process noise $\\mathbf{Q}$)",
             valmin=0.0,
             valmax=30.0,
             valinit=self.simulation.estimator.acceleration_noise_std,
             valstep=1.0,
             valfmt="%.1f",
             callback=self.simulation.estimator.set_acceleration_noise_std
+        )
+        self.parameter_panel.add_slider(
+            title="Bubble interval (Sensor measurement period)",
+            valmin=0.05,
+            valmax=1.0,
+            valinit=self.simulation.bubble_interval,
+            valstep=0.05,
+            valfmt="%.2f s",
+            callback=self.simulation.set_bubble_interval
+        )
+        self.parameter_panel.add_slider(
+            title="Swimming speed (Reference speed)",
+            valmin=0.0,
+            valmax=6.0,
+            valinit=self.simulation.swimming_speed,
+            valstep=0.1,
+            valfmt="%.1f",
+            callback=self.simulation.set_swimming_speed
         )
         
     def _update_pond_layout(self):
