@@ -2,21 +2,18 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from matplotlib.animation import FuncAnimation
-from matplotlib.widgets import Button, Slider
+from matplotlib.widgets import Button
 
 from visualization.pond import PondRenderer
+from visualization.parameter_panel import ParameterPanel
 from simulation.engine import RipplesSimulation
 
 simulation = RipplesSimulation()
 dt = 0.02
 cursor_in_pond = False
 duck_pov = False
-show_params = False
 
 cursor_position = np.array([5.0, 5.0])
-
-parameter_axes = []
-parameter_widgets = []
 
 ### Visualization setup
 pond_layout_closed = [0.10, 0.15, 0.80, 0.75]
@@ -24,6 +21,7 @@ pond_layout_open = [0.05, 0.15, 0.50, 0.75]
 
 fig, ax = plt.subplots(figsize=(8, 8))
 renderer = PondRenderer(ax, simulation)
+parameter_panel = ParameterPanel(fig)
 
 # Buttons
 fig.subplots_adjust(bottom=0.15)
@@ -43,44 +41,25 @@ params_button = Button(
 )
 
 # Parameter adjustment axes
-bubble_spread_ax = fig.add_axes([0.65, 0.60, 0.25, 0.025])
-
-bubble_spread_slider = Slider(
-    ax=bubble_spread_ax,
-    label="",
+parameter_panel.add_slider(
+    title="Bubble spread (Sensor noise)",
     valmin=0.0,
     valmax=2.0,
     valinit=simulation.sensor.noise_std,
     valstep=0.05,
-    valfmt="%.2f"
+    valfmt="%.2f",
+    callback=simulation.sensor.set_noise_std
 )
-
-bubble_spread_ax.set_title(
-    "Bubble spread (Sensor noise)",
-    fontsize=10,
-    loc="left"
-)
-
-parameter_axes.append(bubble_spread_ax)
-parameter_widgets.append(bubble_spread_slider)
-
-bubble_spread_ax.set_visible(show_params)
-bubble_spread_slider.set_active(show_params)
 
 
 # Keep the panel aligned and the ellipse outline proportional on resize
 def update_pond_layout():
-    ax.set_position(pond_layout_open if show_params else pond_layout_closed)
+    ax.set_position(pond_layout_open if parameter_panel.visible else pond_layout_closed)
     ax.apply_aspect()
 
     pond_bbox = ax.get_position()
-    if show_params:
-        bubble_spread_ax.set_position([
-            0.65,
-            pond_bbox.y1 - 0.06,
-            0.25,
-            0.025
-        ])
+    if parameter_panel.visible:
+        parameter_panel.update_layout(pond_bbox)
 
     renderer.update_scale()
 
@@ -139,20 +118,12 @@ def toggle_duck_pov(event):
 duck_pov_button.on_clicked(toggle_duck_pov)
 
 def toggle_params(event):
-    global show_params
-
-    show_params = not show_params
-
+    parameter_panel.set_visible(not parameter_panel.visible)
+    
     update_pond_layout()
 
-    for parameter_ax in parameter_axes:
-        parameter_ax.set_visible(show_params)
-
-    for widget in parameter_widgets:
-        widget.set_active(show_params)
-
     params_button.label.set_text(
-        "Adjust the params" if not show_params else "Hide params"
+        "Adjust the params" if not parameter_panel.visible else "Hide the params"
     )
 
     fig.canvas.draw_idle()
@@ -160,13 +131,7 @@ def toggle_params(event):
 params_button.on_clicked(toggle_params)
 
 
-# Slider event handlers
-def on_bubble_spread_change(value):
-    simulation.sensor.set_noise_std(value)
-
-bubble_spread_slider.on_changed(on_bubble_spread_change)
-
-
+# Animation update function
 def update_frame(frame):
     # Two simulation steps per rendered frame
     for _ in range(2):
