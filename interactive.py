@@ -53,13 +53,31 @@ class RipplesApp:
 
     def _setup_parameters(self):
         self.parameter_panel.add_slider(
-            title="Bubble spread (Sensor noise)",
+            title="Bubble spread (True sensor noise)",
             valmin=0.0,
             valmax=2.0,
             valinit=self.simulation.sensor.noise_std,
             valstep=0.05,
             valfmt="%.2f",
             callback=self.simulation.sensor.set_noise_std
+        )
+        self.parameter_panel.add_slider(
+            title="Bubble uncertainty (Assumed sensor noise $\mathbf{R}$)",
+            valmin=0.05,
+            valmax=2.0,
+            valinit=self.simulation.estimator.measurement_noise_std,
+            valstep=0.05,
+            valfmt="%.2f",
+            callback=self.simulation.estimator.set_measurement_noise_std
+        )
+        self.parameter_panel.add_slider(
+            title="Fish unpredictability (Assumed process noise $\mathbf{Q}$)",
+            valmin=0.0,
+            valmax=30.0,
+            valinit=self.simulation.estimator.acceleration_noise_std,
+            valstep=1.0,
+            valfmt="%.1f",
+            callback=self.simulation.estimator.set_acceleration_noise_std
         )
         
     def _update_pond_layout(self):

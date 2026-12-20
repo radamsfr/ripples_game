@@ -6,6 +6,7 @@ class KalmanFilter:
                  measurement_noise_std=0.3):
 
         self.acceleration_noise_std = acceleration_noise_std
+        self.measurement_noise_std = measurement_noise_std
 
         self._estimated_state = None
         self.P = None
@@ -16,8 +17,15 @@ class KalmanFilter:
             [0, 1, 0, 0]
         ], dtype=float)
 
-        self.R = np.eye(2) * measurement_noise_std**2
-
+        self.R = np.eye(2) * self.measurement_noise_std**2
+    
+    
+    def set_measurement_noise_std(self, noise_std):
+        self.measurement_noise_std = noise_std
+        self.R = np.eye(2) * noise_std**2
+        
+    def set_acceleration_noise_std(self, noise_std):
+        self.acceleration_noise_std = noise_std
 
     def compute_process_covariance(self, dt):
         B = np.array([
