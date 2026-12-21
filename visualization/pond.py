@@ -82,27 +82,32 @@ class PondRenderer:
         self.uncertainty_ellipse.set_visible(False)
         
     def _create_metrics_display(self):
-        self.metrics_text = self.ax.text(
-            0.5,
-            -0.10,
-            "Rolling RMSE: --    |    Cumulative RMSE: --",
-            transform=self.ax.transAxes,
+        self.metrics_text = self.ax.annotate(
+            "Rolling RMSE: --    |    Cumulative RMSE: --\n"
+            "Rolling ANEES: --    |    Cumulative ANEES: --\n"
+            "Expected NEES: 4.0",
+            xy=(0.5, 0),
+            xycoords="axes fraction",
+            xytext=(0, -24),
+            textcoords="offset points",
             ha="center",
             va="top",
-            fontsize=10
+            fontsize=10,
+            linespacing=1.6
         )
         
     def _update_metrics_display(self, simulation):
-        rolling_rmse = simulation.metrics.rolling_rmse
-        cumulative_rmse = simulation.metrics.rmse
+        metrics = simulation.metrics
 
-        if rolling_rmse is None or cumulative_rmse is None:
-            print("nothing")
-            return
+        def format_metric(value, decimals):
+            return "--" if value is None else f"{value:.{decimals}f}"
 
         self.metrics_text.set_text(
-            f"Rolling RMSE: {rolling_rmse:.3f}    |    "
-            f"Cumulative RMSE: {cumulative_rmse:.3f}"
+            f"Rolling RMSE: {format_metric(metrics.rolling_rmse, 3)}    |    "
+            f"Cumulative RMSE: {format_metric(metrics.rmse, 3)}\n"
+            f"Rolling ANEES: {format_metric(metrics.rolling_anees, 2)}    |    "
+            f"Cumulative ANEES: {format_metric(metrics.anees, 2)}\n"
+            f"Expected NEES: {simulation.fish.state.size:.1f}"
         )
 
 

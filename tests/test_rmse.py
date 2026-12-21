@@ -26,14 +26,14 @@ assert np.isclose(metrics.rmse, 3.0)
 assert np.isclose(metrics.rolling_rmse, 1.0)
 
 # Test sample count and rolling window
-assert metrics.num_samples == 3
+assert metrics.num_rmse_samples == 3
 assert len(metrics.recent_squared_errors) == 2
 assert np.isclose(metrics.sum_recent_squared_errors, 2.0)
 
 # Test reset
 metrics.reset()
 
-assert metrics.num_samples == 0
+assert metrics.num_rmse_samples == 0
 assert metrics.sum_squared_error == 0.0
 assert metrics.sum_recent_squared_errors == 0.0
 assert len(metrics.recent_squared_errors) == 0

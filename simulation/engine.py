@@ -128,5 +128,12 @@ class RipplesSimulation:
         estimated_position = self.estimator.estimated_position
         
         if estimated_position is not None:
-            self.metrics.incorporate_error(self.fish.position, self.estimator.estimated_position)
-        
+            self.metrics.incorporate_error(
+                self.fish.position,
+                estimated_position
+            )
+            self.metrics.incorporate_nees(
+                self.fish.state,
+                self.estimator.estimated_state,
+                self.estimator.P
+            )
