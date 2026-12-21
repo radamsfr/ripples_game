@@ -81,15 +81,23 @@ class ParameterPanel:
         
 
     def update_layout(self, pond_bbox):
+        # Scale vertical dimensions relative to the pond height
+        scale = pond_bbox.height / 0.5
+
+        slider_height = self.slider_height * scale
+        top_margin = self.top_margin * scale
+        vertical_spacing = self.vertical_spacing * scale
+        button_height = self.button_height * scale
+
         # Position sliders vertically
-        vertical_pos = (pond_bbox.y1 - self.top_margin - self.slider_height)
+        vertical_pos = pond_bbox.y1 - top_margin - slider_height
 
         for index, slider in enumerate(self.sliders):
             slider.ax.set_position([
                 self.left,
-                vertical_pos - index * self.vertical_spacing,
+                vertical_pos - index * vertical_spacing,
                 self.width,
-                self.slider_height
+                slider_height
             ])
 
         # Position buttons horizontally at the bottom
@@ -103,7 +111,7 @@ class ParameterPanel:
                     self.left + index * (button_width + self.button_gap),
                     pond_bbox.y0,
                     button_width,
-                    self.button_height
+                    button_height
                 ])
     
     def set_visible(self, visible):
