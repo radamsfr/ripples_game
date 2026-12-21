@@ -6,6 +6,7 @@ from simulation.controllers import PDController
 from simulation.bubbles import BubbleSensor
 from simulation.trajectories import circular_trajectory
 from estimation.kalman import KalmanFilter
+from estimation.metrics import EstimationMetrics
 
 
 class RipplesSimulation:
@@ -30,6 +31,9 @@ class RipplesSimulation:
             acceleration_noise_std=8.0,
             measurement_noise_std=0.3
         )
+        
+        # Metrics
+        self.metrics = EstimationMetrics(window_size=100)
 
         # Bubble configuration
         self.bubble_interval = 0.2
@@ -67,6 +71,8 @@ class RipplesSimulation:
         self.estimator.predict(dt)
 
         self._update_measurements(dt)
+
+        self._update_metrics()
         
     
     def _update_target(self, target_position):
@@ -117,3 +123,10 @@ class RipplesSimulation:
 
         if len(self.bubble_positions) > self.num_total_bubbles:
             self.bubble_positions.pop(0)
+            
+    def _update_metrics(self):
+        estimated_position = self.estimator.estimated_position
+        
+        if estimated_position is not None:
+            self.metrics.incorporate_error(self.fish.position, self.estimator.estimated_position)
+        

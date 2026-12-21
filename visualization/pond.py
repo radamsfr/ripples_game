@@ -10,6 +10,7 @@ class PondRenderer:
 
         self._setup_pond()
         self._create_markers(simulation)
+        self._create_metrics_display()
 
 
     def _setup_pond(self):
@@ -79,6 +80,30 @@ class PondRenderer:
         )
         self.ax.add_patch(self.uncertainty_ellipse)
         self.uncertainty_ellipse.set_visible(False)
+        
+    def _create_metrics_display(self):
+        self.metrics_text = self.ax.text(
+            0.5,
+            -0.10,
+            "Rolling RMSE: --    |    Cumulative RMSE: --",
+            transform=self.ax.transAxes,
+            ha="center",
+            va="top",
+            fontsize=10
+        )
+        
+    def _update_metrics_display(self, simulation):
+        rolling_rmse = simulation.metrics.rolling_rmse
+        cumulative_rmse = simulation.metrics.rmse
+
+        if rolling_rmse is None or cumulative_rmse is None:
+            print("nothing")
+            return
+
+        self.metrics_text.set_text(
+            f"Rolling RMSE: {rolling_rmse:.3f}    |    "
+            f"Cumulative RMSE: {cumulative_rmse:.3f}"
+        )
 
 
     def update_frame(self, simulation):
@@ -115,6 +140,8 @@ class PondRenderer:
                 self.uncertainty_ellipse.set_visible(False)
         else:
             self.uncertainty_ellipse.set_visible(False)
+            
+        self._update_metrics_display(simulation)
 
 
 
