@@ -185,7 +185,9 @@ class RipplesApp:
             )
 
         self.renderer.update_frame(self.simulation)
-    
+
+        if self.parameter_panel.visible:
+            self.parameter_panel.update_metrics_display(self.simulation)
     
     def run(self):
         self.animation = FuncAnimation(

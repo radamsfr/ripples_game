@@ -19,6 +19,7 @@ class ParameterPanel:
         self.button_height = 0.04
         self.button_gap = 0.015
 
+        self._create_metrics_display()
 
     def add_slider(
         self,
@@ -78,6 +79,52 @@ class ParameterPanel:
         button.set_active(self.visible)
 
         return button
+    
+    def _create_metrics_display(self):
+        self.metrics_ax = self.fig.add_axes([
+            self.left,
+            0.2,
+            self.width,
+            0.15
+        ])
+
+        self.metrics_ax.set_axis_off()
+
+        self.metrics_text = self.metrics_ax.text(
+            0.0,
+            1.0,
+            "",
+            transform=self.metrics_ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=9,
+            fontfamily="monospace",
+            linespacing=1.5
+        )
+
+        self.metrics_ax.set_visible(self.visible)
+        
+    def update_metrics_display(self, simulation):
+        metrics = simulation.metrics
+
+        def format_metric(value, decimals):
+            return "--" if value is None else f"{value:.{decimals}f}"
+
+        self.metrics_text.set_text(
+            f"{'Metric':<8}{'Rolling':>9}{'Total':>9}\n"
+            f"{'-' * 26}\n"
+            f"{'RMSE':<8}"
+            f"{format_metric(metrics.rolling_rmse, 3):>9}"
+            f"{format_metric(metrics.rmse, 3):>9}\n"
+            f"{'ANEES':<8}"
+            f"{format_metric(metrics.rolling_anees, 2):>9}"
+            f"{format_metric(metrics.anees, 2):>9}\n"
+            f"{'ANIS':<8}"
+            f"{format_metric(metrics.rolling_anis, 2):>9}"
+            f"{format_metric(metrics.anis, 2):>9}\n\n"
+            f"Expected NEES: {simulation.fish.state.size:.1f}\n"
+            f"Expected NIS:  {simulation.sensor.H.shape[0]:.1f}"
+        )
         
 
     def update_layout(self, pond_bbox):
@@ -120,6 +167,8 @@ class ParameterPanel:
         for widget in self.sliders + self.buttons:
             widget.ax.set_visible(visible)
             widget.set_active(visible)
+
+        self.metrics_ax.set_visible(visible)
     
     def reset(self):
         for slider in self.sliders:

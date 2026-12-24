@@ -10,7 +10,6 @@ class PondRenderer:
 
         self._setup_pond()
         self._create_markers(simulation)
-        self._create_metrics_display()
 
 
     def _setup_pond(self):
@@ -80,39 +79,6 @@ class PondRenderer:
         )
         self.ax.add_patch(self.uncertainty_ellipse)
         self.uncertainty_ellipse.set_visible(False)
-        
-    def _create_metrics_display(self):
-        self.metrics_text = self.ax.annotate(
-            "Rolling RMSE: --    |    Cumulative RMSE: --\n"
-            "Rolling ANEES: --    |    Cumulative ANEES: --\n"
-            "Rolling ANIS: --    |    Cumulative ANIS: --\n"
-            "Expected NEES: 4.0    |    Expected NIS: 2.0",
-            xy=(0.5, 0),
-            xycoords="axes fraction",
-            xytext=(0, -24),
-            textcoords="offset points",
-            ha="center",
-            va="top",
-            fontsize=10,
-            linespacing=1.6
-        )
-        
-    def _update_metrics_display(self, simulation):
-        metrics = simulation.metrics
-
-        def format_metric(value, decimals):
-            return "--" if value is None else f"{value:.{decimals}f}"
-
-        self.metrics_text.set_text(
-            f"Rolling RMSE: {format_metric(metrics.rolling_rmse, 3)}    |    "
-            f"Cumulative RMSE: {format_metric(metrics.rmse, 3)}\n"
-            f"Rolling ANEES: {format_metric(metrics.rolling_anees, 2)}    |    "
-            f"Cumulative ANEES: {format_metric(metrics.anees, 2)}\n"
-            f"Rolling ANIS: {format_metric(metrics.rolling_anis, 2)}    |    "
-            f"Cumulative ANIS: {format_metric(metrics.anis, 2)}\n"
-            f"Expected NEES: {simulation.fish.state.size:.1f}    |    "
-            f"Expected NIS: {simulation.sensor.H.shape[0]:.1f}"
-        )
 
 
     def update_frame(self, simulation):
@@ -149,8 +115,6 @@ class PondRenderer:
                 self.uncertainty_ellipse.set_visible(False)
         else:
             self.uncertainty_ellipse.set_visible(False)
-            
-        self._update_metrics_display(simulation)
 
 
 
