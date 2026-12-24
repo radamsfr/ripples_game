@@ -14,8 +14,8 @@ class RipplesApp:
         self.dt = 0.02
         self.steps_per_frame = 2
 
-        self.pond_layout_closed = [0.10, 0.25, 0.80, 0.65]
-        self.pond_layout_open = [0.05, 0.25, 0.50, 0.65]
+        self.pond_layout_closed = [0.10, 0.15, 0.80, 0.75]
+        self.pond_layout_open = [0.05, 0.15, 0.50, 0.75]
 
         # Interaction state
         self.cursor_in_pond = False
@@ -102,6 +102,10 @@ class RipplesApp:
             title="Reset params",
             callback=self._reset_params
         )
+        self.parameter_panel.add_button(
+            title="Reset metrics",
+            callback=self._reset_metrics
+        )
         
     def _update_pond_layout(self):
         self.ax.set_position(
@@ -175,6 +179,9 @@ class RipplesApp:
     def _reset_params(self, event):
         self.parameter_panel.reset()
         self.fig.canvas.draw_idle()
+        
+    def _reset_metrics(self, event):
+        self.simulation.metrics.reset()
         
     
     def _update_frame(self, frame):
