@@ -17,7 +17,7 @@ class PondRenderer:
         self.ax.set_ylim(0, 10)
         self.ax.set_aspect("equal")
         self.ax.set_facecolor("#428b85")
-        self.ax.set_title("Ripples - Fish Simulation")
+        self.ax.set_title("Ripples")
 
 
     def _create_markers(self, simulation):
