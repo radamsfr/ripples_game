@@ -28,12 +28,12 @@ class RipplesSimulation:
 
         # Estimator
         self.estimator = KalmanFilter(
-            acceleration_noise_std=8.0,
+            acceleration_noise_std=16.0,
             measurement_noise_std=0.3
         )
         
         # Metrics
-        self.metrics = EstimationMetrics(window_size=100)
+        self.metrics = EstimationMetrics(window_size=100, nis_window_size=10)
 
         # Bubble configuration
         self.bubble_interval = 0.2
@@ -117,8 +117,12 @@ class RipplesSimulation:
             self.bubble_positions.append(bubble_measurement)
 
             # Measurement incorporation
-            self.estimator.incorporate_measurement(bubble_measurement)
-
+            innovation_data = self.estimator.incorporate_measurement(bubble_measurement)
+            
+            if innovation_data is not None:
+                innovation, innovation_covariance = innovation_data
+                self.metrics.incorporate_nis(innovation, innovation_covariance)
+            
             self.time_since_bubble -= self.bubble_interval
 
         if len(self.bubble_positions) > self.num_total_bubbles:

@@ -82,7 +82,7 @@ class KalmanFilter:
                 4.0
             ])
 
-            return
+            return None
 
         # Compute the innovation (residual) y
         y = measurement - self.H @ self._estimated_state
@@ -101,6 +101,9 @@ class KalmanFilter:
         # equivalent to self.P = (np.eye(4) - K @ self.H) @ self.P (below is the Joseph form, which is numerically more stable)
         I_KH = np.eye(4) - K @ self.H
         self.P = I_KH @ self.P @ I_KH.T + K @ self.R @ K.T
+        
+        # return innovation and innovation covariance -> NIS calculation
+        return y, S
         
     @property
     def estimated_position(self):

@@ -3,21 +3,32 @@ from collections import deque
 
 
 class EstimationMetrics:
-    def __init__(self, window_size=200):
+    def __init__(self, window_size=200, nis_window_size=10):
         if window_size <= 0:
             raise ValueError("window_size must be positive")
+        if nis_window_size <= 0:
+            raise ValueError("nis_window_size must be positive")
         
+        # RMSE statistics
         self.sum_squared_error = 0.0
         self.num_rmse_samples = 0
 
         self.sum_recent_squared_errors = 0.0
         self.recent_squared_errors = deque(maxlen=window_size)
         
+        # NEES statistics
         self.sum_nees = 0.0
         self.num_nees_samples = 0
 
         self.sum_recent_nees = 0.0
         self.recent_nees = deque(maxlen=window_size)
+        
+        # NIS statistics
+        self.sum_nis = 0.0
+        self.num_nis_samples = 0
+
+        self.sum_recent_nis = 0.0
+        self.recent_nis = deque(maxlen=nis_window_size)
 
 
     def incorporate_error(self, true_position, estimated_position):
@@ -59,6 +70,24 @@ class EstimationMetrics:
         self.num_nees_samples += 1
 
 
+    def compute_nis(self, innovation, innovation_covariance):
+        # equivalent to y^T @ S^-1 @ y
+        return innovation.T @ np.linalg.solve(innovation_covariance, innovation)
+    
+    def incorporate_nis(self, innovation, innovation_covariance):
+        nis = self.compute_nis(innovation, innovation_covariance)
+
+        # Subtract the oldest NIS if the window is full
+        if len(self.recent_nis) == self.recent_nis.maxlen:
+            self.sum_recent_nis -= self.recent_nis[0]
+
+        # Update rolling statistics
+        self.recent_nis.append(nis)
+        self.sum_recent_nis += nis
+
+        # Update cumulative statistics
+        self.sum_nis += nis
+        self.num_nis_samples += 1                
 
     @property
     def rmse(self):
@@ -91,7 +120,19 @@ class EstimationMetrics:
 
         return max(0.0, self.sum_recent_nees) / len(self.recent_nees)
     
+    @property
+    def anis(self):
+        if self.num_nis_samples == 0:
+            return None
 
+        return self.sum_nis / self.num_nis_samples
+
+    @property
+    def rolling_anis(self):
+        if len(self.recent_nis) == 0:
+            return None
+
+        return max(0.0, self.sum_recent_nis) / len(self.recent_nis)
 
     def reset(self):
         self.sum_squared_error = 0.0
@@ -103,3 +144,8 @@ class EstimationMetrics:
         self.num_nees_samples = 0
         self.sum_recent_nees = 0.0
         self.recent_nees.clear()
+        
+        self.sum_nis = 0.0
+        self.num_nis_samples = 0
+        self.sum_recent_nis = 0.0
+        self.recent_nis.clear()

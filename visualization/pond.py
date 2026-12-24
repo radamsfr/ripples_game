@@ -85,7 +85,8 @@ class PondRenderer:
         self.metrics_text = self.ax.annotate(
             "Rolling RMSE: --    |    Cumulative RMSE: --\n"
             "Rolling ANEES: --    |    Cumulative ANEES: --\n"
-            "Expected NEES: 4.0",
+            "Rolling ANIS: --    |    Cumulative ANIS: --\n"
+            "Expected NEES: 4.0    |    Expected NIS: 2.0",
             xy=(0.5, 0),
             xycoords="axes fraction",
             xytext=(0, -24),
@@ -107,7 +108,10 @@ class PondRenderer:
             f"Cumulative RMSE: {format_metric(metrics.rmse, 3)}\n"
             f"Rolling ANEES: {format_metric(metrics.rolling_anees, 2)}    |    "
             f"Cumulative ANEES: {format_metric(metrics.anees, 2)}\n"
-            f"Expected NEES: {simulation.fish.state.size:.1f}"
+            f"Rolling ANIS: {format_metric(metrics.rolling_anis, 2)}    |    "
+            f"Cumulative ANIS: {format_metric(metrics.anis, 2)}\n"
+            f"Expected NEES: {simulation.fish.state.size:.1f}    |    "
+            f"Expected NIS: {simulation.sensor.H.shape[0]:.1f}"
         )
 
 
