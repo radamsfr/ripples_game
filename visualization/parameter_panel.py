@@ -13,8 +13,8 @@ class ParameterPanel:
         self.left = 0.65
         self.width = 0.25
         self.slider_height = 0.025
-        self.top_margin = 0.06
-        self.vertical_spacing = 0.075
+        self.top_margin = 0.035
+        self.vertical_spacing = 0.055
         
         self.button_height = 0.04
         self.button_gap = 0.015
@@ -90,19 +90,58 @@ class ParameterPanel:
 
         self.metrics_ax.set_axis_off()
 
-        self.metrics_text = self.metrics_ax.text(
-            0.0,
-            1.0,
-            "",
+        # Helper for creating text in axes-relative coordinates
+        def add_text(x, y, text, ha="left", bold=False):
+            return self.metrics_ax.text(
+                x,
+                y,
+                text,
+                transform=self.metrics_ax.transAxes,
+                ha=ha,
+                va="center",
+                fontsize=10,
+                fontweight="bold" if bold else "normal"
+            )
+
+        # Column headers
+        add_text(0.0, 0.94, "Metric")
+        add_text(0.58, 0.94, "Rolling", ha="right")
+        add_text(1.0, 0.94, "Total", ha="right")
+
+        # Header separator
+        self.metrics_ax.plot(
+            [0, 1],
+            [0.82, 0.82],
             transform=self.metrics_ax.transAxes,
-            ha="left",
-            va="top",
-            fontsize=9,
-            fontfamily="monospace",
-            linespacing=1.5
+            color="gray",
+            linewidth=0.8
+        )
+
+        # Metric rows
+        self.metric_values = {}
+
+        for name, y in zip(
+            ["RMSE", "ANEES", "ANIS"],
+            [0.67, 0.46, 0.25]
+        ):
+            add_text(0.0, y, name)
+
+            rolling = add_text(0.58, y, "--", ha="right")
+            total = add_text(1.0, y, "--", ha="right")
+
+            self.metric_values[name] = (rolling, total)
+
+        # Expected values
+        self.expected_nees_text = add_text(
+            0.0, 0.03, "Expected NEES: 4.0"
+        )
+
+        self.expected_nis_text = add_text(
+            1.0, 0.03, "Expected NIS: 2.0", ha="right"
         )
 
         self.metrics_ax.set_visible(self.visible)
+
         
     def update_metrics_display(self, simulation):
         metrics = simulation.metrics
@@ -110,26 +149,32 @@ class ParameterPanel:
         def format_metric(value, decimals):
             return "--" if value is None else f"{value:.{decimals}f}"
 
-        self.metrics_text.set_text(
-            f"{'Metric':<8}{'Rolling':>9}{'Total':>9}\n"
-            f"{'-' * 26}\n"
-            f"{'RMSE':<8}"
-            f"{format_metric(metrics.rolling_rmse, 3):>9}"
-            f"{format_metric(metrics.rmse, 3):>9}\n"
-            f"{'ANEES':<8}"
-            f"{format_metric(metrics.rolling_anees, 2):>9}"
-            f"{format_metric(metrics.anees, 2):>9}\n"
-            f"{'ANIS':<8}"
-            f"{format_metric(metrics.rolling_anis, 2):>9}"
-            f"{format_metric(metrics.anis, 2):>9}\n\n"
-            f"Expected NEES: {simulation.fish.state.size:.1f}\n"
-            f"Expected NIS:  {simulation.sensor.H.shape[0]:.1f}"
+        values = {
+            "RMSE": (metrics.rolling_rmse, metrics.rmse, 3),
+            "ANEES": (metrics.rolling_anees, metrics.anees, 2),
+            "ANIS": (metrics.rolling_anis, metrics.anis, 2)
+        }
+
+        for name, (rolling, total, decimals) in values.items():
+            rolling_text, total_text = self.metric_values[name]
+
+            rolling_text.set_text(format_metric(rolling, decimals))
+            total_text.set_text(format_metric(total, decimals))
+
+        self.expected_nees_text.set_text(
+            f"Expected NEES: {simulation.fish.state.size:.1f}"
+        )
+
+        self.expected_nis_text.set_text(
+            f"Expected NIS: {simulation.sensor.H.shape[0]:.1f}"
         )
         
 
     def update_layout(self, pond_bbox):
-        # Scale vertical dimensions relative to the pond height
-        scale = pond_bbox.height / 0.5
+        pond_height = pond_bbox.height
+
+        # Scale vertical dimensions relative to the pond
+        scale = pond_height / 0.5
 
         slider_height = self.slider_height * scale
         top_margin = self.top_margin * scale
@@ -147,6 +192,17 @@ class ParameterPanel:
                 slider_height
             ])
 
+        # Position metrics above the reset buttons
+        metrics_bottom = pond_bbox.y0 + 0.11 * pond_height
+        metrics_height = 0.29 * pond_height
+
+        self.metrics_ax.set_position([
+            self.left,
+            metrics_bottom,
+            self.width,
+            metrics_height
+        ])
+
         # Position buttons horizontally at the bottom
         num_buttons = len(self.buttons)
 
@@ -160,6 +216,23 @@ class ParameterPanel:
                     button_width,
                     button_height
                 ])
+                
+        # Available metrics dimensions in points
+        figure_width, figure_height = self.fig.get_size_inches()
+
+        metrics_width_points = self.width * figure_width * 72
+        metrics_height_points = metrics_height * figure_height * 72
+
+        # Determine font size from both available dimensions
+        font_size = min(
+            12.0,
+            metrics_width_points / 22,
+            metrics_height_points / 7
+        )
+
+        for text in self.metrics_ax.texts:
+            text.set_fontsize(font_size)
+    
     
     def set_visible(self, visible):
         self.visible = visible
