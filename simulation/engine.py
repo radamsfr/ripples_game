@@ -28,7 +28,7 @@ class RipplesSimulation:
 
         # Estimator
         self.estimator = KalmanFilter(
-            acceleration_noise_std=16.0,
+            acceleration_noise_std=12.0,
             measurement_noise_std=0.3
         )
         
