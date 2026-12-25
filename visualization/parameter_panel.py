@@ -140,6 +140,29 @@ class ParameterPanel:
             color="gray",
             linewidth=0.8
         )
+        
+        metric_descriptions = {
+            "RMSE": (
+                "Root Mean Squared Error. Measures the magnitude "
+                "of the fish's position estimation error. "
+                "Lower values indicate more accurate position estimates."
+            ),
+            "ANEES": (
+                "Average Normalized Estimation Error Squared. "
+                "Measures whether the filter's uncertainty agrees "
+                "with its actual estimation errors. Values consistently "
+                "above 4 suggest overconfidence, while values below 4 "
+                "suggest excessive uncertainty."
+            ),
+            "ANIS": (
+                "Average Normalized Innovation Squared. "
+                "Measures whether measurement residuals agree with "
+                "their predicted uncertainty. Values consistently "
+                "above 2 suggest underestimated innovation uncertainty, "
+                "while values below 2 suggest overestimated uncertainty. "
+                "Does not require ground truth."
+            )
+        }
 
         # Metric rows
         self.metric_values = {}
@@ -148,7 +171,14 @@ class ParameterPanel:
             ["RMSE", "ANEES", "ANIS"],
             [0.67, 0.46, 0.25]
         ):
-            add_text(0.0, y, name)
+            label = add_text(0.0, y, name)
+
+            self._add_info_icon(
+                self.metrics_ax,
+                label,
+                metric_descriptions[name],
+                next_to_label=True
+            )
 
             rolling = add_text(0.58, y, "--", ha="right")
             total = add_text(1.0, y, "--", ha="right")
@@ -214,12 +244,15 @@ class ParameterPanel:
             )
         )
 
-    def _add_info_icon(self, ax, label, description):
+    def _add_info_icon(self, ax, label, description, *, next_to_label=False):
+        xycoords = label if next_to_label else (ax.transAxes, label)
+        x_offset = 9 if next_to_label else -5
+
         icon = ax.annotate(
             "i",
             xy=(1.0, 0.5),
-            xycoords=(ax.transAxes, label),
-            xytext=(-5, 0),
+            xycoords=xycoords,
+            xytext=(x_offset, 0),
             textcoords="offset points",
             ha="center",
             va="center",
@@ -342,7 +375,10 @@ class ParameterPanel:
         )
 
         for text in self.metrics_ax.texts:
-            text.set_fontsize(font_size)
+            if text in self.info_icons:
+                text.set_fontsize(min(8, font_size))
+            else:
+                text.set_fontsize(font_size)
 
     # Panel visibility
 
