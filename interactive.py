@@ -244,7 +244,7 @@ class RipplesApp:
         self.animation = FuncAnimation(
             self.fig,
             self._update_frame,
-            interval=self.dt * 1000,
+            interval=self.dt * self.steps_per_frame * 1000,
             blit=False,
             cache_frame_data=False
         )
