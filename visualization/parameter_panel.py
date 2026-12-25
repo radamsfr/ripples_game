@@ -1,5 +1,5 @@
 from matplotlib.widgets import Slider, Button
-
+from textwrap import fill
 
 class ParameterPanel:
     def __init__(self, fig):
@@ -19,6 +19,10 @@ class ParameterPanel:
         self.button_height = 0.04
         self.button_gap = 0.015
 
+        self.info_icons = {}
+        self._active_icon = None
+        self._create_tooltip()
+        
         self._create_metrics_display()
 
     def add_slider(
@@ -29,7 +33,8 @@ class ParameterPanel:
         valinit,
         valstep,
         valfmt,
-        callback
+        callback,
+        tooltip=None
     ):
         ax = self.fig.add_axes([
             self.left,
@@ -48,7 +53,15 @@ class ParameterPanel:
             valfmt=valfmt
         )
 
-        ax.set_title(title, fontsize=10, loc="left")
+        title_artist = ax.set_title(
+            title,
+            fontsize=10,
+            loc="left"
+        )
+
+        if tooltip is not None:
+            self._add_info_icon(ax, title_artist, tooltip)
+        
         slider.on_changed(callback)
 
         self.sliders.append(slider)
@@ -79,6 +92,30 @@ class ParameterPanel:
         button.set_active(self.visible)
 
         return button
+    
+    def _add_info_icon(self, ax, label, description):
+        icon = ax.annotate(
+            "i",
+            xy=(1.0, 0.5),
+            xycoords=(ax.transAxes, label),
+            xytext=(-5, 0),
+            textcoords="offset points",
+            ha="center",
+            va="center",
+            fontsize=8,
+            fontweight="bold",
+            color="gray",
+            annotation_clip=False,
+            bbox=dict(
+                boxstyle="circle,pad=0.2",
+                facecolor="none",
+                edgecolor="gray",
+                linewidth=0.8
+            )
+        )
+
+        self.info_icons[icon] = description
+
     
     def _create_metrics_display(self):
         self.metrics_ax = self.fig.add_axes([
@@ -233,6 +270,57 @@ class ParameterPanel:
         for text in self.metrics_ax.texts:
             text.set_fontsize(font_size)
     
+    def _create_tooltip(self):
+        self.tooltip = self.fig.text(
+            0.0,
+            0.0,
+            "",
+            fontsize=10,
+            ha="right",
+            va="top",
+            multialignment="left",
+            visible=False,
+            zorder=100,
+            bbox=dict(
+                boxstyle="round,pad=0.5",
+                facecolor="#FFFFF0",
+                edgecolor="gray",
+                alpha=0.95
+            )
+        )
+        
+    def on_mouse_move(self, event):
+        if not self.visible:
+            return
+
+        for icon, description in self.info_icons.items():
+            contains, _ = icon.contains(event)
+
+            if contains:
+                if self._active_icon is icon:
+                    return
+
+                self._active_icon = icon
+
+                x, y = self.fig.transFigure.inverted().transform(
+                    (event.x, event.y)
+                )
+
+                self.tooltip.set_position((x - 0.015, y))
+                self.tooltip.set_text(fill(description, width=40))
+                self.tooltip.set_visible(True)
+
+                self.fig.canvas.draw_idle()
+                return
+
+        self.hide_tooltip()
+
+    def hide_tooltip(self):
+        self._active_icon = None
+
+        if self.tooltip.get_visible():
+            self.tooltip.set_visible(False)
+            self.fig.canvas.draw_idle()
     
     def set_visible(self, visible):
         self.visible = visible
@@ -242,6 +330,9 @@ class ParameterPanel:
             widget.set_active(visible)
 
         self.metrics_ax.set_visible(visible)
+        
+        if not visible:
+            self.hide_tooltip()
     
     def reset(self):
         for slider in self.sliders:

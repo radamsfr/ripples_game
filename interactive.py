@@ -59,7 +59,12 @@ class RipplesApp:
             valinit=self.simulation.sensor.noise_std,
             valstep=0.05,
             valfmt="%.2f",
-            callback=self.simulation.sensor.set_noise_std
+            callback=self.simulation.sensor.set_noise_std,
+            tooltip=(
+                "The actual standard deviation of measurement noise. "
+                "Increasing this makes bubbles appear farther from "
+                "the true fish position on average."
+            )
         )
         self.parameter_panel.add_slider(
             title="Bubble uncertainty (Assumed sensor noise $\\mathbf{R}$)",
@@ -120,10 +125,13 @@ class RipplesApp:
         self.renderer.update_scale()
     
     def _on_resize(self, event):
+        self.parameter_panel.hide_tooltip()
         self._update_pond_layout()
         self.fig.canvas.draw_idle()
         
     def _on_mouse_move(self, event):
+        self.parameter_panel.on_mouse_move(event)
+
         if event.inaxes == self.ax:
             self.cursor_position[:] = [event.xdata, event.ydata]
 
@@ -137,6 +145,7 @@ class RipplesApp:
 
     def _on_figure_leave(self, event):
         self.cursor_in_pond = False
+        self.parameter_panel.hide_tooltip()
     
     def _connect_events(self):
         self.fig.canvas.mpl_connect(
