@@ -321,6 +321,24 @@ class ParameterPanel:
         vertical_spacing = self.vertical_spacing * scale
 
         vertical_pos = pond_bbox.y1 - top_margin - slider_height
+        
+        # Reserve space for the metrics section
+        metrics_top = pond_bbox.y0 + 0.40 * pond_bbox.height
+        metrics_gap = 0.04 * pond_bbox.height
+
+        # Lowest permitted slider position
+        lowest_slider_pos = metrics_top + metrics_gap
+
+        # Available vertical space for arranging sliders
+        available_height = vertical_pos - lowest_slider_pos
+
+        num_sliders = len(self.sliders)
+
+        if num_sliders > 1:
+            vertical_spacing = min(
+                vertical_spacing,
+                available_height / (num_sliders - 1)
+            )
 
         for index, slider in enumerate(self.sliders):
             slider.ax.set_position([
