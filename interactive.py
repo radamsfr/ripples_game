@@ -122,6 +122,21 @@ class RipplesApp:
                 "challenging for the constant-velocity model to predict."
             )
         )
+        self.parameter_panel.add_slider(
+            title="Missing bubbles (Measurement dropout)",
+            valmin=0,
+            valmax=100,
+            valinit=self.simulation.sensor.dropout_probability * 100,
+            valstep=5,
+            valfmt="%.0f%%",
+            callback=lambda value: self.simulation.sensor.set_dropout_probability(value / 100),
+            tooltip=(
+                "The probability that a scheduled bubble measurement "
+                "is lost. When measurements are missing, the Kalman "
+                "filter relies entirely on its predictions until "
+                "another measurement arrives."
+            )
+        )
         
         self.parameter_panel.add_button(
             title="Reset params",

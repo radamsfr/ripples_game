@@ -24,7 +24,7 @@ class RipplesSimulation:
         self.duck_controller = PDController(kp=9.0, kd=6.0)
 
         # Sensor
-        self.sensor = BubbleSensor(noise_std=0.3)
+        self.sensor = BubbleSensor(noise_std=0.3, dropout_probability=0.0)
 
         # Estimator
         self.estimator = KalmanFilter(
@@ -113,6 +113,10 @@ class RipplesSimulation:
 
         if self.time_since_bubble >= self.bubble_interval:
             bubble_measurement = self.sensor.measure(self.fish.state)
+            self.time_since_bubble -= self.bubble_interval
+            
+            if bubble_measurement is None:
+                return
 
             self.bubble_positions.append(bubble_measurement)
 
@@ -122,8 +126,6 @@ class RipplesSimulation:
             if innovation_data is not None:
                 innovation, innovation_covariance = innovation_data
                 self.metrics.incorporate_nis(innovation, innovation_covariance)
-            
-            self.time_since_bubble -= self.bubble_interval
 
         if len(self.bubble_positions) > self.num_total_bubbles:
             self.bubble_positions.pop(0)
