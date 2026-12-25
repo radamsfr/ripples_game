@@ -73,7 +73,12 @@ class RipplesApp:
             valinit=self.simulation.estimator.measurement_noise_std,
             valstep=0.05,
             valfmt="%.2f",
-            callback=self.simulation.estimator.set_measurement_noise_std
+            callback=self.simulation.estimator.set_measurement_noise_std,
+            tooltip=(
+                "The assumed standard deviation of measurement noise. "
+                "Increasing this makes the Kalman filter trust its "
+                "predictions more and the bubble measurements less."
+            )
         )
         self.parameter_panel.add_slider(
             title="Fish unpredictability (Assumed process noise $\\mathbf{Q}$)",
@@ -82,7 +87,12 @@ class RipplesApp:
             valinit=self.simulation.estimator.acceleration_noise_std,
             valstep=1.0,
             valfmt="%.1f",
-            callback=self.simulation.estimator.set_acceleration_noise_std
+            callback=self.simulation.estimator.set_acceleration_noise_std,
+            tooltip=(
+                "The assumed standard deviation of unmodeled fish acceleration. "
+                "Increasing this makes the Kalman filter less confident "
+                "in its motion model and more responsive to new measurements."
+            )
         )
         self.parameter_panel.add_slider(
             title="Bubble interval (Sensor measurement period)",
@@ -91,7 +101,12 @@ class RipplesApp:
             valinit=self.simulation.bubble_interval,
             valstep=0.05,
             valfmt="%.2f s",
-            callback=self.simulation.set_bubble_interval
+            callback=self.simulation.set_bubble_interval,
+            tooltip=(
+                "The time between consecutive bubble measurements. "
+                "Increasing this forces the Kalman filter to rely on "
+                "its predictions for longer periods of time."
+            )
         )
         self.parameter_panel.add_slider(
             title="Swimming speed (Reference speed)",
@@ -100,7 +115,12 @@ class RipplesApp:
             valinit=self.simulation.swimming_speed,
             valstep=0.1,
             valfmt="%.1f",
-            callback=self.simulation.set_swimming_speed
+            callback=self.simulation.set_swimming_speed,
+            tooltip=(
+                "The reference swimming speed of the fish in autonomous mode. "
+                "Higher speeds make the fish's circular motion more "
+                "challenging for the constant-velocity model to predict."
+            )
         )
         
         self.parameter_panel.add_button(
