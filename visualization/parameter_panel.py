@@ -4,10 +4,11 @@ from textwrap import fill
 class ParameterPanel:
     def __init__(self, fig):
         self.fig = fig
+        self.visible = False
 
+        # Widgets
         self.sliders = []
         self.buttons = []
-        self.visible = False
 
         # Layout configuration
         self.left = 0.65
@@ -15,15 +16,19 @@ class ParameterPanel:
         self.slider_height = 0.025
         self.top_margin = 0.035
         self.vertical_spacing = 0.055
-        
         self.button_height = 0.04
         self.button_gap = 0.015
 
+        # Tooltip state
         self.info_icons = {}
         self._active_icon = None
+
+        # Create persistent display artists
         self._create_tooltip()
-        
         self._create_metrics_display()
+
+
+    # Parameter controls
 
     def add_slider(
         self,
@@ -92,31 +97,14 @@ class ParameterPanel:
         button.set_active(self.visible)
 
         return button
-    
-    def _add_info_icon(self, ax, label, description):
-        icon = ax.annotate(
-            "i",
-            xy=(1.0, 0.5),
-            xycoords=(ax.transAxes, label),
-            xytext=(-5, 0),
-            textcoords="offset points",
-            ha="center",
-            va="center",
-            fontsize=8,
-            fontweight="bold",
-            color="gray",
-            annotation_clip=False,
-            bbox=dict(
-                boxstyle="circle,pad=0.2",
-                facecolor="none",
-                edgecolor="gray",
-                linewidth=0.8
-            )
-        )
 
-        self.info_icons[icon] = description
+    def reset(self):
+        for slider in self.sliders:
+            slider.reset()
 
-    
+
+    # Metrics display
+
     def _create_metrics_display(self):
         self.metrics_ax = self.fig.add_axes([
             self.left,
@@ -128,7 +116,7 @@ class ParameterPanel:
         self.metrics_ax.set_axis_off()
 
         # Helper for creating text in axes-relative coordinates
-        def add_text(x, y, text, ha="left", bold=False):
+        def add_text(x, y, text, ha="left"):
             return self.metrics_ax.text(
                 x,
                 y,
@@ -136,8 +124,7 @@ class ParameterPanel:
                 transform=self.metrics_ax.transAxes,
                 ha=ha,
                 va="center",
-                fontsize=10,
-                fontweight="bold" if bold else "normal"
+                fontsize=10
             )
 
         # Column headers
@@ -178,7 +165,6 @@ class ParameterPanel:
         )
 
         self.metrics_ax.set_visible(self.visible)
-
         
     def update_metrics_display(self, simulation):
         metrics = simulation.metrics
@@ -205,71 +191,10 @@ class ParameterPanel:
         self.expected_nis_text.set_text(
             f"Expected NIS: {simulation.sensor.H.shape[0]:.1f}"
         )
-        
 
-    def update_layout(self, pond_bbox):
-        pond_height = pond_bbox.height
 
-        # Scale vertical dimensions relative to the pond
-        scale = pond_height / 0.5
+    # Info icons and tooltips
 
-        slider_height = self.slider_height * scale
-        top_margin = self.top_margin * scale
-        vertical_spacing = self.vertical_spacing * scale
-        button_height = self.button_height * scale
-
-        # Position sliders vertically
-        vertical_pos = pond_bbox.y1 - top_margin - slider_height
-
-        for index, slider in enumerate(self.sliders):
-            slider.ax.set_position([
-                self.left,
-                vertical_pos - index * vertical_spacing,
-                self.width,
-                slider_height
-            ])
-
-        # Position metrics above the reset buttons
-        metrics_bottom = pond_bbox.y0 + 0.11 * pond_height
-        metrics_height = 0.29 * pond_height
-
-        self.metrics_ax.set_position([
-            self.left,
-            metrics_bottom,
-            self.width,
-            metrics_height
-        ])
-
-        # Position buttons horizontally at the bottom
-        num_buttons = len(self.buttons)
-
-        if num_buttons > 0:
-            button_width = (self.width - (num_buttons - 1) * self.button_gap) / num_buttons
-
-            for index, button in enumerate(self.buttons):
-                button.ax.set_position([
-                    self.left + index * (button_width + self.button_gap),
-                    pond_bbox.y0,
-                    button_width,
-                    button_height
-                ])
-                
-        # Available metrics dimensions in points
-        figure_width, figure_height = self.fig.get_size_inches()
-
-        metrics_width_points = self.width * figure_width * 72
-        metrics_height_points = metrics_height * figure_height * 72
-
-        # Determine font size from both available dimensions
-        font_size = min(
-            12.0,
-            metrics_width_points / 22,
-            metrics_height_points / 7
-        )
-
-        for text in self.metrics_ax.texts:
-            text.set_fontsize(font_size)
-    
     def _create_tooltip(self):
         self.tooltip = self.fig.text(
             0.0,
@@ -288,7 +213,30 @@ class ParameterPanel:
                 alpha=0.95
             )
         )
-        
+
+    def _add_info_icon(self, ax, label, description):
+        icon = ax.annotate(
+            "i",
+            xy=(1.0, 0.5),
+            xycoords=(ax.transAxes, label),
+            xytext=(-5, 0),
+            textcoords="offset points",
+            ha="center",
+            va="center",
+            fontsize=8,
+            fontweight="bold",
+            color="gray",
+            annotation_clip=False,
+            bbox=dict(
+                boxstyle="circle,pad=0.2",
+                facecolor="none",
+                edgecolor="gray",
+                linewidth=0.8
+            )
+        )
+
+        self.info_icons[icon] = description
+
     def on_mouse_move(self, event):
         if not self.visible:
             return
@@ -321,7 +269,83 @@ class ParameterPanel:
         if self.tooltip.get_visible():
             self.tooltip.set_visible(False)
             self.fig.canvas.draw_idle()
-    
+
+
+    # Responsive layout
+
+    def update_layout(self, pond_bbox):
+        # Scale vertical dimensions relative to the original pond height
+        scale = pond_bbox.height / 0.5
+
+        self._layout_sliders(pond_bbox, scale)
+        self._layout_metrics(pond_bbox)
+        self._layout_buttons(pond_bbox, scale)
+        self._scale_metrics_text()
+
+    def _layout_sliders(self, pond_bbox, scale):
+        slider_height = self.slider_height * scale
+        top_margin = self.top_margin * scale
+        vertical_spacing = self.vertical_spacing * scale
+
+        vertical_pos = pond_bbox.y1 - top_margin - slider_height
+
+        for index, slider in enumerate(self.sliders):
+            slider.ax.set_position([
+                self.left,
+                vertical_pos - index * vertical_spacing,
+                self.width,
+                slider_height
+            ])
+
+    def _layout_metrics(self, pond_bbox):
+        metrics_bottom = pond_bbox.y0 + 0.11 * pond_bbox.height
+        metrics_height = 0.29 * pond_bbox.height
+
+        self.metrics_ax.set_position([
+            self.left,
+            metrics_bottom,
+            self.width,
+            metrics_height
+        ])
+
+    def _layout_buttons(self, pond_bbox, scale):
+        num_buttons = len(self.buttons)
+
+        if num_buttons == 0:
+            return
+
+        button_height = self.button_height * scale
+        button_width = (
+            self.width - (num_buttons - 1) * self.button_gap
+        ) / num_buttons
+
+        for index, button in enumerate(self.buttons):
+            button.ax.set_position([
+                self.left + index * (button_width + self.button_gap),
+                pond_bbox.y0,
+                button_width,
+                button_height
+            ])
+
+    def _scale_metrics_text(self):
+        # Convert the metrics axes dimensions to points
+        figure_width, figure_height = self.fig.get_size_inches()
+        metrics_bbox = self.metrics_ax.get_position()
+
+        metrics_width_points = metrics_bbox.width * figure_width * 72
+        metrics_height_points = metrics_bbox.height * figure_height * 72
+
+        font_size = min(
+            12.0,
+            metrics_width_points / 22,
+            metrics_height_points / 7
+        )
+
+        for text in self.metrics_ax.texts:
+            text.set_fontsize(font_size)
+
+    # Panel visibility
+
     def set_visible(self, visible):
         self.visible = visible
 
