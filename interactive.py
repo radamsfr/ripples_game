@@ -95,17 +95,17 @@ class RipplesApp:
             )
         )
         self.parameter_panel.add_slider(
-            title="Bubble interval (Sensor measurement period)",
-            valmin=0.05,
-            valmax=1.0,
-            valinit=self.simulation.bubble_interval,
-            valstep=0.05,
-            valfmt="%.2f s",
-            callback=self.simulation.set_bubble_interval,
+            title="Bubble frequency (Sensor measurement rate)",
+            valmin=1,
+            valmax=20,
+            valinit=1.0 / self.simulation.bubble_interval,
+            valstep=1,
+            valfmt="%.0f Hz",
+            callback=lambda value: self.simulation.set_bubble_interval(1.0 / value),
             tooltip=(
-                "The time between consecutive bubble measurements. "
-                "Increasing this forces the Kalman filter to rely on "
-                "its predictions for longer periods of time."
+                "The number of bubble measurements per second. "
+                "Higher measurement frequencies allow the Kalman filter "
+                "to correct its predictions more frequently."
             )
         )
         self.parameter_panel.add_slider(
