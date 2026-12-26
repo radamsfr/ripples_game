@@ -212,7 +212,7 @@ class RipplesApp:
         self.renderer.set_fish_visible(self.fish_is_visible)
         
         self.duck_pov_button.label.set_text(
-            "Duck POV" if self.fish_is_visible else "Show Fish"
+            "Duck POV" if self.fish_is_visible else "Show fish"
         )
 
         self.fig.canvas.draw_idle()
@@ -223,7 +223,7 @@ class RipplesApp:
         self.renderer.set_baseline_duck_visible(self.show_comparison)
 
         self.comparison_button.label.set_text(
-            "Hide comparison" if self.show_comparison else "Compare ducks"
+            "Hide second duck" if self.show_comparison else "Compare ducks"
         )
 
         self.fig.canvas.draw_idle()

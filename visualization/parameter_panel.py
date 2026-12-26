@@ -98,10 +98,6 @@ class ParameterPanel:
 
         return button
 
-    def reset(self):
-        for slider in self.sliders:
-            slider.reset()
-
 
     # Metrics display
 
@@ -142,10 +138,15 @@ class ParameterPanel:
         )
         
         metric_descriptions = {
-            "RMSE": (
+            "KF RMSE": (
                 "Root Mean Squared Error. Measures the magnitude "
                 "of the fish's position estimation error. "
                 "Lower values indicate more accurate position estimates."
+            ),
+            "Baseline RMSE": (
+                "Root Mean Squared Error of the baseline estimator "
+                "(purple duck). Only uses the most recent bubble "
+                "measurement."
             ),
             "ANEES": (
                 "Average Normalized Estimation Error Squared. "
@@ -163,15 +164,34 @@ class ParameterPanel:
                 "Does not require ground truth."
             )
         }
+        
+        metric_colors = {
+            "KF RMSE": "gold",
+            "Baseline RMSE": "#C9A0DC"
+        }
 
         # Metric rows
         self.metric_values = {}
 
         for name, y in zip(
-            ["RMSE", "ANEES", "ANIS"],
-            [0.67, 0.46, 0.25]
+            ["KF RMSE", "Baseline RMSE", "ANEES", "ANIS"],
+            [0.70, 0.53, 0.36, 0.19]
         ):
-            label = add_text(0.0, y, name)
+            label_x = 0.0
+
+            if name in metric_colors:
+                self.metrics_ax.plot(
+                    0.015, y,
+                    marker="o",
+                    markersize=6,
+                    color=metric_colors[name],
+                    linestyle="none",
+                    transform=self.metrics_ax.transAxes
+                )
+
+                label_x = 0.06
+
+            label = add_text(label_x, y, name)
 
             self._add_info_icon(
                 self.metrics_ax,
@@ -198,12 +218,14 @@ class ParameterPanel:
         
     def update_metrics_display(self, simulation):
         metrics = simulation.metrics
+        baseline_metrics = simulation.baseline_metrics
 
         def format_metric(value, decimals):
             return "--" if value is None else f"{value:.{decimals}f}"
 
         values = {
-            "RMSE": (metrics.rolling_rmse, metrics.rmse, 3),
+            "KF RMSE": (metrics.rolling_rmse, metrics.rmse, 3),
+            "Baseline RMSE": (baseline_metrics.rolling_rmse, baseline_metrics.rmse, 3),
             "ANEES": (metrics.rolling_anees, metrics.anees, 2),
             "ANIS": (metrics.rolling_anis, metrics.anis, 2)
         }
@@ -388,8 +410,8 @@ class ParameterPanel:
 
         font_size = min(
             12.0,
-            metrics_width_points / 22,
-            metrics_height_points / 7
+            metrics_width_points / 28,
+            metrics_height_points / 8
         )
 
         for text in self.metrics_ax.texts:
