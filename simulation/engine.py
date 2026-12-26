@@ -5,6 +5,7 @@ from simulation.duck import Duck
 from simulation.controllers import PDController
 from simulation.bubbles import BubbleSensor
 from simulation.trajectories import circular_trajectory
+from estimation.baseline import LatestMeasurementEstimator
 from estimation.kalman import KalmanFilter
 from estimation.metrics import EstimationMetrics
 
@@ -19,21 +20,26 @@ class RipplesSimulation:
         self.fish = Fish(position=[5, 5], velocity=[0, 0])
         self.fish_controller = PDController(kp=64.0, kd=16.0)
 
-        # Duck
+        # Ducks
         self.duck = Duck(position=[2, 2], velocity=[0, 0])
         self.duck_controller = PDController(kp=9.0, kd=6.0)
+        
+        self.baseline_duck = Duck(position=[2, 2], velocity=[0, 0])
+        self.baseline_duck_controller = PDController(kp=9.0, kd=6.0)
 
         # Sensor
         self.sensor = BubbleSensor(noise_std=0.3, dropout_probability=0.0)
 
-        # Estimator
+        # Estimators
         self.estimator = KalmanFilter(
             acceleration_noise_std=12.0,
             measurement_noise_std=0.3
         )
+        self.baseline_estimator = LatestMeasurementEstimator()
         
         # Metrics
         self.metrics = EstimationMetrics(window_size=100, nis_window_size=10)
+        self.baseline_metrics = EstimationMetrics(window_size=100)
 
         # Bubble configuration
         self.bubble_interval = 0.2
@@ -67,6 +73,7 @@ class RipplesSimulation:
         self._update_target(target_position)
         self._update_fish(dt)
         self._update_duck(dt)
+        self._update_baseline_duck(dt)
 
         self.estimator.predict(dt)
 
@@ -106,7 +113,19 @@ class RipplesSimulation:
             )
 
             self.duck.update(dt, duck_acceleration)
+            
+    def _update_baseline_duck(self, dt):
+        estimated_fish_position = self.baseline_estimator.estimated_position
         
+        if estimated_fish_position is not None:
+            baseline_duck_acceleration = self.baseline_duck_controller.compute_acceleration(
+                self.baseline_duck.position,
+                self.baseline_duck.velocity,
+                estimated_fish_position
+            )
+        
+            self.baseline_duck.update(dt, baseline_duck_acceleration)
+
     
     def _update_measurements(self, dt):
         self.time_since_bubble += dt
@@ -122,6 +141,7 @@ class RipplesSimulation:
 
             # Measurement incorporation
             innovation_data = self.estimator.incorporate_measurement(bubble_measurement)
+            self.baseline_estimator.incorporate_measurement(bubble_measurement)
             
             if innovation_data is not None:
                 innovation, innovation_covariance = innovation_data
@@ -132,6 +152,7 @@ class RipplesSimulation:
             
     def _update_metrics(self):
         estimated_position = self.estimator.estimated_position
+        baseline_estimated_position = self.baseline_estimator.estimated_position
         
         if estimated_position is not None:
             self.metrics.incorporate_error(
@@ -142,4 +163,10 @@ class RipplesSimulation:
                 self.fish.state,
                 self.estimator.estimated_state,
                 self.estimator.P
+            )
+            
+        if baseline_estimated_position is not None:
+            self.baseline_metrics.incorporate_error(
+                self.fish.position,
+                baseline_estimated_position
             )

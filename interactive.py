@@ -20,6 +20,7 @@ class RipplesApp:
         # Interaction state
         self.cursor_in_pond = False
         self.fish_is_visible = True
+        self.show_comparison = False
         self.cursor_position = np.array([5.0, 5.0])
 
         # Simulation
@@ -42,12 +43,17 @@ class RipplesApp:
         
     def _setup_buttons(self):
         # Duck POV button
-        duck_pov_ax = self.fig.add_axes([0.125, 0.04, 0.20, 0.05])
+        duck_pov_ax = self.fig.add_axes([0.10, 0.04, 0.22, 0.05])
         self.duck_pov_button = Button(duck_pov_ax, "Duck POV")
         self.duck_pov_button.on_clicked(self._toggle_duck_pov)
+        
+        # Estimator comparison
+        comparison_ax = self.fig.add_axes([0.39, 0.04, 0.22, 0.05])
+        self.comparison_button = Button(comparison_ax, "Compare ducks")
+        self.comparison_button.on_clicked(self._toggle_comparison)
 
         # Parameter adjustment button
-        params_button_ax = self.fig.add_axes([0.625, 0.04, 0.25, 0.05])
+        params_button_ax = self.fig.add_axes([0.68, 0.04, 0.22, 0.05])
         self.params_button = Button(params_button_ax, "Adjust the params")
         self.params_button.on_clicked(self._toggle_params)
 
@@ -204,14 +210,27 @@ class RipplesApp:
         self.fish_is_visible = not self.fish_is_visible
 
         self.renderer.set_fish_visible(self.fish_is_visible)
+        
         self.duck_pov_button.label.set_text(
             "Duck POV" if self.fish_is_visible else "Show Fish"
         )
 
         self.fig.canvas.draw_idle()
         
+    def _toggle_comparison(self, event):
+        self.show_comparison = not self.show_comparison
+
+        self.renderer.set_baseline_duck_visible(self.show_comparison)
+
+        self.comparison_button.label.set_text(
+            "Hide comparison" if self.show_comparison else "Compare ducks"
+        )
+
+        self.fig.canvas.draw_idle()
+        
     def _toggle_params(self, event):
         self.parameter_panel.set_visible(not self.parameter_panel.visible)
+        
         self._update_pond_layout()
 
         self.params_button.label.set_text(
@@ -220,12 +239,14 @@ class RipplesApp:
 
         self.fig.canvas.draw_idle()
 
+
     def _reset_params(self, event):
         self.parameter_panel.reset()
         self.fig.canvas.draw_idle()
         
     def _reset_metrics(self, event):
         self.simulation.metrics.reset()
+        self.simulation.baseline_metrics.reset()
         
     
     def _update_frame(self, frame):
