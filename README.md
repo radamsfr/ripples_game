@@ -61,7 +61,7 @@ controllers, allowing us to compare their estimation strategies.
 ```text
 estimation/       Kalman filtering and estimation metrics
 simulation/       System dynamics, controllers, and sensor models
-visualization/    Pond rendering and interactive parameter controls
+visualization/    Pond rendering and parameter controls
 tests/            Unit tests and simulation diagnostics
 images/           Project screenshots
 interactive.py    Interactive application entry point
