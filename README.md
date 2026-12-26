@@ -12,8 +12,18 @@ provide noisy measurements of its position. A duck, unable to
 see the fish directly, uses a Kalman filter to estimate its
 motion and follow it.
 
-Toggle Duck POV to hide the fish, or open the parameter panel 
-to experiment with the filter yourself! (for instructions, see below)
+The phantom fish represents the Kalman filter's estimated
+position, while the surrounding ellipse represents its
+95% position uncertainty region.
+
+## Play Around!
+
+- Move your cursor around the pond to guide the fish.
+- **Duck POV:** Hide the true fish and see what the duck sees.
+- **Compare ducks:** Introduce a second duck that follows
+  only the most recent bubble measurement.
+- **Adjust the params:** Experiment with the Kalman filter
+  and observe its performance in real time.
 
 ## Experiment with the Filter
 
@@ -22,21 +32,29 @@ to experiment with the filter yourself! (for instructions, see below)
 | Parameter | State Estimation Concept |
 | --- | --- |
 | Bubble spread | True measurement noise |
-| Bubble uncertainty | Assumed measurement noise covariance (determines R) |
-| Fish unpredictability | Assumed process noise covariance (determines Q) |
-| Bubble interval | Measurement sampling period |
+| Bubble uncertainty | Assumed measurement noise (R) |
+| Fish unpredictability | Assumed process noise (Q) |
+| Bubble frequency | Sensor measurement rate |
 | Swimming speed | Autonomous reference trajectory speed |
+| Missing bubbles | Measurement dropout probability |
+
+Hover over the info icons to learn more about each parameter
+and metric.
 
 Estimation performance is evaluated in real time using:
 
 | Metric | Purpose |
 | --- | --- |
-| RMSE | Position estimation accuracy |
+| KF RMSE | Kalman filter position estimation accuracy |
+| Baseline RMSE | Latest measurement estimator accuracy |
 | ANEES | State estimation consistency |
 | ANIS | Measurement-space consistency |
 
 Both cumulative and rolling statistics are available to explore
 the effects of changing filter parameters.
+
+The two ducks receive identical measurements and use identical
+controllers, allowing us to compare their estimation strategies.
 
 ## Project Structure
 
