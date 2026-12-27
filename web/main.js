@@ -12,6 +12,7 @@ async function loadPythonFiles(pyodide) {
         "estimation/baseline.py",
         "estimation/kalman.py",
         "estimation/metrics.py",
+        "estimation/uncertainty.py",
         "web/bridge.py"
     ];
 

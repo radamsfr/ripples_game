@@ -73,8 +73,77 @@ class PondRenderer {
         this.ctx.stroke();
     }
 
+    drawPhantomFish(position) {
+        const radius = 0.14;
+
+        // Translucent interior
+        this.drawCircle(
+            position,
+            radius,
+            "rgba(255, 165, 0, 0.35)"
+        );
+
+        // Dashed circumference
+        this.ctx.save();
+
+        this.ctx.setLineDash([3, 3]);
+
+        this.drawCircle(
+            position,
+            radius,
+            "rgba(255, 220, 170, 0.9)",
+            false
+        );
+
+        this.ctx.restore();
+    }
+
+    drawUncertaintyEllipse(position, ellipse) {
+        const [x, y] = this.worldToCanvas(position);
+
+        const radiusX = ellipse.width * this.scale / 2;
+        const radiusY = ellipse.height * this.scale / 2;
+
+        const angle = -ellipse.angle * Math.PI / 180;
+
+        this.ctx.save();
+
+        this.ctx.beginPath();
+
+        this.ctx.ellipse(
+            x,
+            y,
+            radiusX,
+            radiusY,
+            angle,
+            0,
+            2 * Math.PI
+        );
+
+        this.ctx.fillStyle = "rgba(224, 255, 255, 0.2)";
+        this.ctx.fill();
+
+        this.ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+        this.ctx.lineWidth = 1.5;
+        this.ctx.setLineDash([4, 4]);
+        this.ctx.stroke();
+
+        this.ctx.restore();
+    }
+
     render(snapshot) {
         this.drawBackground();
+
+        // Uncertainty ellipse
+        if (
+            snapshot.estimated_position !== null &&
+            snapshot.uncertainty_ellipse !== null
+        ) {
+            this.drawUncertaintyEllipse(
+                snapshot.estimated_position,
+                snapshot.uncertainty_ellipse
+            );
+        }
 
         // Bubbles
         for (const bubble of snapshot.bubble_positions) {
@@ -83,11 +152,7 @@ class PondRenderer {
 
         // Estimated fish
         if (snapshot.estimated_position !== null) {
-            this.drawCircle(
-                snapshot.estimated_position,
-                0.14,
-                "rgba(255, 165, 0, 0.35)"
-            );
+            this.drawPhantomFish(snapshot.estimated_position);
         }
 
         // True fish
