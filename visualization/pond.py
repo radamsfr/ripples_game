@@ -1,7 +1,7 @@
 import numpy as np
 from matplotlib.patches import Circle, Ellipse, Polygon, Wedge
 
-from visualization.uncertainty import compute_covariance_ellipse
+from estimation.uncertainty import compute_covariance_ellipse
 
 
 class PondRenderer:
