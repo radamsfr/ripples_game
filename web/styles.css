@@ -1,0 +1,11 @@
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+#pond {
+    display: block;
+    width: min(600px, 100%);
+    height: auto;
+    margin: 0 auto;
+}
