@@ -1,6 +1,8 @@
 from matplotlib.widgets import Slider, Button
 from textwrap import fill
 
+from ui_config import UI_CONFIG
+
 class ParameterPanel:
     def __init__(self, fig):
         self.fig = fig
@@ -137,33 +139,7 @@ class ParameterPanel:
             linewidth=0.8
         )
         
-        metric_descriptions = {
-            "KF RMSE": (
-                "Root Mean Squared Error. Measures the magnitude "
-                "of the fish's position estimation error. "
-                "Lower values indicate more accurate position estimates."
-            ),
-            "Baseline RMSE": (
-                "Root Mean Squared Error of the baseline estimator "
-                "(purple duck). Only uses the most recent bubble "
-                "measurement."
-            ),
-            "ANEES": (
-                "Average Normalized Estimation Error Squared. "
-                "Measures whether the filter's uncertainty agrees "
-                "with its actual estimation errors. Values consistently "
-                "above 4 suggest overconfidence, while values below 4 "
-                "suggest excessive uncertainty."
-            ),
-            "ANIS": (
-                "Average Normalized Innovation Squared. "
-                "Measures whether measurement residuals agree with "
-                "their predicted uncertainty. Values consistently "
-                "above 2 suggest underestimated innovation uncertainty, "
-                "while values below 2 suggest overestimated uncertainty. "
-                "Does not require ground truth."
-            )
-        }
+        metric_descriptions = UI_CONFIG["metric_tooltips"]
         
         metric_colors = {
             "KF RMSE": "gold",

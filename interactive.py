@@ -8,6 +8,8 @@ from visualization.pond import PondRenderer
 from visualization.parameter_panel import ParameterPanel
 from simulation.engine import RipplesSimulation
 
+from ui_config import UI_CONFIG
+
 class RipplesApp:
     def __init__(self):
         # Configuration
@@ -58,96 +60,57 @@ class RipplesApp:
         self.params_button.on_clicked(self._toggle_params)
 
     def _setup_parameters(self):
-        self.parameter_panel.add_slider(
-            title="Bubble spread (True sensor noise)",
-            valmin=0.0,
-            valmax=2.0,
-            valinit=self.simulation.sensor.noise_std,
-            valstep=0.05,
-            valfmt="%.2f",
-            callback=self.simulation.sensor.set_noise_std,
-            tooltip=(
-                "The actual standard deviation of measurement noise. "
-                "Increasing this makes bubbles appear farther from "
-                "the true fish position on average."
+        sim = self.simulation
+
+        parameter_setup = {
+            "bubble_spread": (
+                sim.sensor.noise_std,
+                sim.sensor.set_noise_std
+            ),
+            "bubble_uncertainty": (
+                sim.estimator.measurement_noise_std,
+                sim.estimator.set_measurement_noise_std
+            ),
+            "fish_unpredictability": (
+                sim.estimator.acceleration_noise_std,
+                sim.estimator.set_acceleration_noise_std
+            ),
+            "bubble_frequency": (
+                1.0 / sim.bubble_interval,
+                lambda value: sim.set_bubble_interval(1.0 / value)
+            ),
+            "swimming_speed": (
+                sim.swimming_speed,
+                sim.set_swimming_speed
+            ),
+            "missing_bubbles": (
+                sim.sensor.dropout_probability * 100,
+                lambda value: sim.sensor.set_dropout_probability(value / 100)
             )
-        )
-        self.parameter_panel.add_slider(
-            title="Bubble uncertainty (Assumed sensor noise $\\mathbf{R}$)",
-            valmin=0.05,
-            valmax=2.0,
-            valinit=self.simulation.estimator.measurement_noise_std,
-            valstep=0.05,
-            valfmt="%.2f",
-            callback=self.simulation.estimator.set_measurement_noise_std,
-            tooltip=(
-                "The assumed standard deviation of measurement noise. "
-                "Increasing this makes the Kalman filter trust its "
-                "predictions more and the bubble measurements less."
+        }
+
+        for param in UI_CONFIG["parameters"]:
+            initial_value, callback = parameter_setup[param["id"]]
+
+            # Escape literal percent signs for Matplotlib's valfmt
+            suffix = param["suffix"].replace("%", "%%")
+
+            self.parameter_panel.add_slider(
+                title=f'{param["label"]} ({param["concept"]})',
+                valmin=param["min"],
+                valmax=param["max"],
+                valinit=initial_value,
+                valstep=param["step"],
+                valfmt=f'%.{param["decimals"]}f{suffix}',
+                callback=callback,
+                tooltip=param["tooltip"]
             )
-        )
-        self.parameter_panel.add_slider(
-            title="Fish unpredictability (Assumed process noise $\\mathbf{Q}$)",
-            valmin=0.0,
-            valmax=30.0,
-            valinit=self.simulation.estimator.acceleration_noise_std,
-            valstep=1.0,
-            valfmt="%.1f",
-            callback=self.simulation.estimator.set_acceleration_noise_std,
-            tooltip=(
-                "The assumed standard deviation of unmodeled fish acceleration. "
-                "Increasing this makes the Kalman filter less confident "
-                "in its motion model and more responsive to new measurements."
-            )
-        )
-        self.parameter_panel.add_slider(
-            title="Bubble frequency (Sensor measurement rate)",
-            valmin=1,
-            valmax=20,
-            valinit=1.0 / self.simulation.bubble_interval,
-            valstep=1,
-            valfmt="%.0f Hz",
-            callback=lambda value: self.simulation.set_bubble_interval(1.0 / value),
-            tooltip=(
-                "The number of bubble measurements per second. "
-                "Higher measurement frequencies allow the Kalman filter "
-                "to correct its predictions more frequently."
-            )
-        )
-        self.parameter_panel.add_slider(
-            title="Swimming speed (Reference speed)",
-            valmin=0.0,
-            valmax=6.0,
-            valinit=self.simulation.swimming_speed,
-            valstep=0.1,
-            valfmt="%.1f",
-            callback=self.simulation.set_swimming_speed,
-            tooltip=(
-                "The reference swimming speed of the fish in autonomous mode. "
-                "Higher speeds make the fish's circular motion more "
-                "challenging for the constant-velocity model to predict."
-            )
-        )
-        self.parameter_panel.add_slider(
-            title="Missing bubbles (Measurement dropout)",
-            valmin=0,
-            valmax=100,
-            valinit=self.simulation.sensor.dropout_probability * 100,
-            valstep=5,
-            valfmt="%.0f%%",
-            callback=lambda value: self.simulation.sensor.set_dropout_probability(value / 100),
-            tooltip=(
-                "The probability that a scheduled bubble measurement "
-                "is lost. When measurements are missing, the Kalman "
-                "filter relies entirely on its predictions until "
-                "another measurement arrives."
-            )
-        )
-        
+
         self.parameter_panel.add_button(
             title="Reset params",
             callback=self._reset_params
         )
+
         self.parameter_panel.add_button(
             title="Reset metrics",
             callback=self._reset_metrics

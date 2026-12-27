@@ -1,0 +1,76 @@
+{
+    "parameters": [
+        {
+            "id": "bubble_spread",
+            "label": "Bubble spread",
+            "concept": "True sensor noise",
+            "min": 0.0,
+            "max": 2.0,
+            "step": 0.05,
+            "decimals": 2,
+            "suffix": "",
+            "tooltip": "The actual standard deviation of measurement noise. Increasing this makes bubbles appear farther from the true fish position on average."
+        },
+        {
+            "id": "bubble_uncertainty",
+            "label": "Bubble uncertainty",
+            "concept": "Assumed sensor noise R",
+            "min": 0.05,
+            "max": 2.0,
+            "step": 0.05,
+            "decimals": 2,
+            "suffix": "",
+            "tooltip": "The assumed standard deviation of measurement noise. Increasing this makes the Kalman filter trust its predictions more and the bubble measurements less."
+        },
+        {
+            "id": "fish_unpredictability",
+            "label": "Fish unpredictability",
+            "concept": "Assumed process noise Q",
+            "min": 0.0,
+            "max": 30.0,
+            "step": 1.0,
+            "decimals": 1,
+            "suffix": "",
+            "tooltip": "The assumed standard deviation of unmodeled fish acceleration. Increasing this makes the Kalman filter less confident in its motion model and more responsive to new measurements."
+        },
+        {
+            "id": "bubble_frequency",
+            "label": "Bubble frequency",
+            "concept": "Sensor measurement rate",
+            "min": 1,
+            "max": 20,
+            "step": 1,
+            "decimals": 0,
+            "suffix": " Hz",
+            "tooltip": "The number of bubble measurements attempted per second of simulation time. Higher measurement frequencies allow the Kalman filter to receive corrections more frequently."
+        },
+        {
+            "id": "swimming_speed",
+            "label": "Swimming speed",
+            "concept": "Reference speed",
+            "min": 0.0,
+            "max": 6.0,
+            "step": 0.1,
+            "decimals": 1,
+            "suffix": "",
+            "tooltip": "The reference swimming speed of the fish in autonomous mode. Higher speeds make the fish's circular motion more challenging for the constant-velocity model to predict."
+        },
+        {
+            "id": "missing_bubbles",
+            "label": "Missing bubbles",
+            "concept": "Measurement dropout",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "decimals": 0,
+            "suffix": "%",
+            "tooltip": "The probability that a scheduled bubble measurement is lost. When measurements are missing, the Kalman filter relies entirely on its predictions until another measurement arrives."
+        }
+    ],
+    "metric_tooltips": {
+        "KF RMSE": "Root Mean Squared Error. Measures the magnitude of the fish's position estimation error. Lower values indicate more accurate position estimates.",
+        "Baseline RMSE": "Root Mean Squared Error of the baseline estimator (purple duck), which uses only the most recent bubble measurement.",
+        "ANEES": "Average Normalized Estimation Error Squared. Measures whether the filter's uncertainty agrees with its actual estimation errors. Values consistently above 4 suggest overconfidence, while values below 4 suggest excessive uncertainty.",
+        "ANIS": "Average Normalized Innovation Squared. Measures whether measurement residuals agree with their predicted uncertainty. Values consistently above 2 suggest underestimated innovation uncertainty, while values below 2 suggest overestimated uncertainty. Does not require ground truth."
+    }
+}
