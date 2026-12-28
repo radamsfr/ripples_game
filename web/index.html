@@ -7,6 +7,7 @@
     <title>Ripples</title>
 
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap">
 
     <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js" defer></script>
 
@@ -14,10 +15,51 @@
     <script src="main.js" defer></script>
 </head>
 <body>
-    <h1>Ripples</h1>
+    <header>
+        <h1>Ripples</h1>
+    </header>
 
-    <canvas id="pond" width="600" height="600"></canvas>
+    <main class="app-layout">
 
-    <pre id="output">Loading Python...</pre>
+        <!-- Left panel -->
+        <aside class="key-panel">
+            <details id="key-panel">
+                <summary>Key</summary>
+
+                <div id="key-content">
+                    <!-- Legend and keyboard shortcuts -->
+                </div>
+            </details>
+        </aside>
+
+        <!-- Center pond -->
+        <section class="pond-section">
+            <canvas id="pond" width="600" height="600"></canvas>
+
+            <div class="pond-controls">
+                <button id="duck-pov-button" disabled>
+                    Duck POV
+                </button>
+
+                <button id="compare-ducks-button" disabled>
+                    Compare Ducks
+                </button>
+            </div>
+
+            <pre id="output">Loading Python...</pre>
+        </section>
+
+        <!-- Right panel -->
+        <aside class="parameter-panel">
+            <details id="parameter-panel">
+                <summary>Adjust the params</summary>
+
+                <div id="parameter-content">
+                    <!-- Sliders, metrics and reset buttons -->
+                </div>
+            </details>
+        </aside>
+
+    </main>
 </body>
 </html>

@@ -1,11 +1,134 @@
+/* Global configuration */
+:root {
+    --font-ui: "Reenie Beanie", cursive;
+}
+
 body {
-    font-family: Arial, sans-serif;
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 24px;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+
+/* Header */
+header {
+    text-align: center;
+    padding: 32px 0;
+}
+
+h1 {
+    margin: 0;
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+
+/* Main application layout */
+.app-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 600px)
+        minmax(0, 1fr);
+
+    align-items: start;
+    gap: 32px;
+
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+
+/* Pond */
+.pond-section {
+    min-width: 0;
     text-align: center;
 }
 
 #pond {
     display: block;
-    width: min(600px, 100%);
+    width: 100%;
     height: auto;
-    margin: 0 auto;
+}
+
+
+/* Pond controls */
+.pond-controls {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+
+    margin-top: 20px;
+}
+
+.pond-controls button {
+    flex: 1;
+    padding: 12px;
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+
+/* Side panels */
+.key-panel,
+.parameter-panel {
+    min-width: 0;
+}
+
+.key-panel {
+    justify-self: end;
+    text-align: right;
+}
+
+.parameter-panel {
+    justify-self: start;
+}
+
+/* Collapsible panel headings */
+summary {
+    font-size: 26px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* Panel content */
+#key-content,
+#parameter-content {
+    margin-top: 20px;
+}
+
+
+/* Simulation debugging output */
+#output {
+    font-family: monospace;
+    font-size: 12px;
+}
+
+
+/* Responsive layout */
+@media (max-width: 1000px) {
+    .app-layout {
+        grid-template-columns: minmax(0, 600px);
+        justify-content: center;
+    }
+
+    .pond-section {
+        grid-row: 1;
+    }
+
+    .key-panel,
+    .parameter-panel {
+        justify-self: stretch;
+        text-align: left;
+    }
 }
