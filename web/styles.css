@@ -334,6 +334,103 @@ h1 {
     font-weight: var(--font-weight-ui);
 }
 
+/* ==================================================
+   Tooltips
+   ================================================== */
+
+/* Information tooltips */
+.parameter-label-row {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    margin-bottom: 2px;
+}
+
+.parameter-label-row label {
+    margin: 0;
+}
+
+.info-tooltip {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.info-icon {
+    display: grid;
+    place-items: center;
+
+    width: 15px;
+    height: 15px;
+
+    padding: 0;
+    border: none;
+    background: none;
+
+    color: var(--color-secondary-text);
+    cursor: help;
+}
+
+.info-icon svg {
+    width: 100%;
+    height: 100%;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+/* Tooltip Box */
+.tooltip-text {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 10;
+
+    width: min(260px, calc(100vw - 48px));
+    box-sizing: border-box;
+    padding: 10px 12px;
+
+    background-color: #ffffff;
+    border: 1px solid #cccccc;
+
+    font-family: var(--font-technical);
+    font-size: var(--font-size-technical);
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    color: #333333;
+
+    visibility: hidden;
+    opacity: 0;
+}
+
+.info-tooltip:hover .tooltip-text,
+.info-tooltip:focus-within .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Metric-specific positioning */
+.metrics-table tbody th {
+    position: relative;
+}
+
+.metrics-table .info-tooltip {
+    margin-left: 6px;
+}
+
+.metrics-table .tooltip-text {
+    left: 0;
+    right: auto;
+}
+
 
 /* ==================================================
    Technical Panel (Params and Metrics)

@@ -85,7 +85,7 @@ async function setupParameterPanel(pyodide) {
         );
     }
 
-    parameterPanel.createMetricsTable();
+    parameterPanel.createMetricsTable(config.metric_tooltips);
 
     return parameterPanel;
 }

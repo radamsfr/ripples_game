@@ -21,6 +21,17 @@ class ParameterPanel {
 
         label.append(" ", concept);
 
+        // tooltip
+        const labelRow = document.createElement("div");
+        labelRow.className = "parameter-label-row";
+
+        const tooltip = this.createTooltip(
+            parameter.label,
+            parameter.tooltip
+        );
+
+        labelRow.append(label, tooltip);
+
         // Slider
         const slider = document.createElement("input");
 
@@ -57,7 +68,7 @@ class ParameterPanel {
         sliderRow.className = "slider-row";
 
         sliderRow.append(slider, valueDisplay);
-        row.append(label, sliderRow);
+        row.append(labelRow, sliderRow);
 
         this.container.appendChild(row);
 
@@ -65,7 +76,7 @@ class ParameterPanel {
     }
 
 
-    createMetricsTable() {
+    createMetricsTable(metricTooltips) {
         const table = document.createElement("table");
         table.className = "metrics-table";
 
@@ -108,6 +119,10 @@ class ParameterPanel {
 
             label.append(name);
 
+            label.append(
+                this.createTooltip(name, metricTooltips[name])
+            );
+
             row.appendChild(label);
 
             const rolling = row.insertCell();
@@ -123,7 +138,7 @@ class ParameterPanel {
         }
 
         this.container.appendChild(table);
-        
+
         const expectedValues = document.createElement("div");
         expectedValues.className = "expected-metrics";
 
@@ -156,5 +171,39 @@ class ParameterPanel {
 
         this.expectedNIS.textContent =
             `Expected NIS: ${expectedNIS.toFixed(1)}`;
+    }
+
+
+    createTooltip(name, description) {
+        const wrapper = document.createElement("span");
+        wrapper.className = "info-tooltip";
+
+        const icon = document.createElement("button");
+
+        icon.type = "button";
+        icon.className = "info-icon";
+        icon.setAttribute("aria-label", `More information about ${name}`);
+
+        icon.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 11 V17" stroke-width="1.8" />
+                <circle cx="12" cy="7" r="1"
+                        fill="currentColor" stroke="none" />
+            </svg>
+        `;
+
+        const tooltip = document.createElement("span");
+
+        tooltip.className = "tooltip-text";
+        tooltip.textContent = description;
+        tooltip.setAttribute("role", "tooltip");
+
+        tooltip.id = `tooltip-${name.toLowerCase().replaceAll(" ", "-")}`;
+        icon.setAttribute("aria-describedby", tooltip.id);
+
+        wrapper.append(icon, tooltip);
+
+        return wrapper;
     }
 }
