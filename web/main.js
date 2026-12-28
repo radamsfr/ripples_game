@@ -91,14 +91,31 @@ async function setupParameterPanel(pyodide) {
 }
 
 
-function startAnimation(pyodide, renderer, output, parameterPanel) {
+function startAnimation(pyodide, renderer, output, parameterPanel, initialSnapshot) {
     const dt = 0.02;
 
     let previousTime = null;
     let accumulator = 0.0;
 
+    let isPaused = false;
+    let latestSnapshot = initialSnapshot;
     let cursorPosition = null;
 
+    // Pause and resume controls
+    const pauseButton = document.getElementById("pause-button");
+
+    pauseButton.disabled = false;
+
+    pauseButton.addEventListener("click", () => {
+        isPaused = !isPaused;
+
+        pauseButton.textContent = isPaused ? "Resume" : "Pause";
+
+        previousTime = null;
+        accumulator = 0.0;
+    });
+
+    // Cursor tracking
     renderer.canvas.addEventListener("mousemove", (event) => {
         const rect = renderer.canvas.getBoundingClientRect();
 
@@ -129,6 +146,14 @@ function startAnimation(pyodide, renderer, output, parameterPanel) {
         const elapsedTime = (currentTime - previousTime) / 1000;
         previousTime = currentTime;
 
+        // Render the frozen simulation state while paused
+        if (isPaused) {
+            renderer.render(latestSnapshot);
+
+            requestAnimationFrame(updateFrame);
+            return;
+        }
+
         // Accumulate elapsed simulation time
         accumulator += Math.min(elapsedTime, 0.1);
 
@@ -151,6 +176,7 @@ function startAnimation(pyodide, renderer, output, parameterPanel) {
             `);
 
             const snapshot = JSON.parse(result);
+            latestSnapshot = snapshot;
 
             renderer.render(snapshot);
 
@@ -239,11 +265,12 @@ async function main() {
     // Initialize parameter panel
     const parameterPanel = await setupParameterPanel(pyodide);
 
-    // Render the initial state
-    renderer.render(JSON.parse(result));
+    // Initialize and render the simulation snapshot
+    const initialSnapshot = JSON.parse(result);
+    renderer.render(initialSnapshot);
 
     // Start the animation
-    startAnimation(pyodide, renderer, output, parameterPanel);
+    startAnimation(pyodide, renderer, output, parameterPanel, initialSnapshot);
 }
 
 
