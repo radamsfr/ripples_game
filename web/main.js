@@ -19,7 +19,6 @@ async function loadPythonFiles(pyodide) {
     const timestamp = Date.now();
 
     for (const file of files) {
-        // const response = await fetch(`../${file}`);
         const response = await fetch(`../${file}?t=${timestamp}`, {
             cache: "no-store"
         });
