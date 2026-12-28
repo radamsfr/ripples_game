@@ -5,6 +5,10 @@ class PondRenderer {
 
         this.pondSize = 10;
         this.scale = canvas.width / this.pondSize;
+
+        // Visibility states
+        this.fishIsVisible = true;
+        this.comparisonIsVisible = false;
     }
 
     worldToCanvas(position) {
@@ -156,13 +160,25 @@ class PondRenderer {
         }
 
         // True fish
-        this.drawCircle(snapshot.fish_position, 0.14, "orange");
+        if (this.fishIsVisible) {
+            this.drawCircle(snapshot.fish_position, 0.14, "orange");
+        }
 
-        // Ducks
+        // Kalman duck
         this.drawCircle(snapshot.duck_position, 0.16, "gold");
-        this.drawCircle(snapshot.baseline_duck_position, 0.16, "#c5a3d8");
+
+        // Baseline duck
+        if (this.comparisonIsVisible) {
+            this.drawCircle(
+                snapshot.baseline_duck_position,
+                0.16,
+                "#c5a3d8"
+            );
+        }
 
         // Target position
-        this.drawTarget(snapshot.target_position);
+        if (this.fishIsVisible) {
+            this.drawTarget(snapshot.target_position);
+        }
     }
 }

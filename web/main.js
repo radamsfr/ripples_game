@@ -113,6 +113,38 @@ function startAnimation(pyodide, renderer, output) {
 }
 
 
+function setupPondControls(renderer) {
+    const duckPovButton =
+        document.getElementById("duck-pov-button");
+
+    const compareDucksButton =
+        document.getElementById("compare-ducks-button");
+
+    // Duck POV
+    duckPovButton.addEventListener("click", () => {
+        renderer.fishIsVisible = !renderer.fishIsVisible;
+
+        duckPovButton.textContent = renderer.fishIsVisible
+            ? "Duck POV"
+            : "Show Fish";
+    });
+
+    // Duck comparison
+    compareDucksButton.addEventListener("click", () => {
+        renderer.comparisonIsVisible =
+            !renderer.comparisonIsVisible;
+
+        compareDucksButton.textContent = renderer.comparisonIsVisible
+            ? "Hide Second Duck"
+            : "Compare Ducks";
+    });
+
+    // Enable controls after initialization
+    duckPovButton.disabled = false;
+    compareDucksButton.disabled = false;
+}
+
+
 async function main() {
     const output = document.getElementById("output");
 
@@ -138,6 +170,9 @@ async function main() {
     // Initialize the renderer
     const canvas = document.getElementById("pond");
     const renderer = new PondRenderer(canvas);
+
+    // Initialize pond controls
+    setupPondControls(renderer);
 
     // Render the initial state
     renderer.render(JSON.parse(result));

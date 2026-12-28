@@ -107,6 +107,71 @@ summary {
     margin-top: 20px;
 }
 
+/* Pond legend */
+.legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    display: grid;
+    gap: 8px;
+
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.legend li {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Legend markers */
+.legend-marker {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+.fish-icon {
+    background-color: orange;
+}
+
+.kalman-duck-icon {
+    background-color: gold;
+}
+
+.baseline-duck-icon {
+    background-color: #c5a3d8;
+}
+
+.phantom-fish-icon {
+    background-color: rgba(255, 165, 0, 0.35);
+    border: 1px dashed orange;
+}
+
+.target-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-family: Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.bubble-icon {
+    border: 1px solid #428b85;
+}
+
+.uncertainty-icon {
+    background-color: rgba(66, 139, 133, 0.2);
+    border: 1px dashed #428b85;
+}
 
 /* Simulation debugging output */
 #output {
@@ -131,4 +196,8 @@ summary {
         justify-self: stretch;
         text-align: left;
     }
+ 
+    .legend li {
+    justify-content: flex-start;
+}
 }
