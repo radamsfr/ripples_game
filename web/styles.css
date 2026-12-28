@@ -15,6 +15,10 @@
 
     --font-weight-ui: 700;
 
+    --font-technical: "DM Sans", sans-serif;
+    --font-size-technical: 13px;
+    --font-weight-technical: 400;
+
     /* Colors */
     --color-pond: #428b85;
     --color-secondary-text: #666666;
@@ -328,6 +332,32 @@ h1 {
 
     font-size: var(--font-size-panel-content);
     font-weight: var(--font-weight-ui);
+}
+
+
+/* ==================================================
+   Technical Panel (Params and Metrics)
+   ================================================== */
+
+#parameter-content,
+.parameter-row label,
+.parameter-concept,
+.parameter-value,
+.metrics-table,
+.expected-metrics {
+    font-family: var(--font-technical);
+    font-size: var(--font-size-technical);
+    font-weight: var(--font-weight-technical);
+    line-height: 1.4;
+}
+
+.metrics-table th {
+    font-weight: 500;
+}
+
+.parameter-value,
+.metrics-table td {
+    font-variant-numeric: tabular-nums;
 }
 
 /* ==================================================
