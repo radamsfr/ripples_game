@@ -2,6 +2,7 @@ class ParameterPanel {
     constructor(container) {
         this.container = container;
         this.sliders = new Map();
+        this.metricValues = new Map();
     }
 
     addSlider(parameter, initialValue, callback) {
@@ -61,5 +62,68 @@ class ParameterPanel {
         this.container.appendChild(row);
 
         this.sliders.set(parameter.id, slider);
+    }
+
+
+    createMetricsTable() {
+        const table = document.createElement("table");
+        table.className = "metrics-table";
+
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Rolling</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const body = table.querySelector("tbody");
+
+        const metrics = [
+            "KF RMSE",
+            "Baseline RMSE",
+            "ANEES",
+            "ANIS"
+        ];
+
+        for (const name of metrics) {
+            const row = body.insertRow();
+
+            const label = document.createElement("th");
+            label.scope = "row";
+            label.textContent = name;
+
+            row.appendChild(label);
+
+            const rolling = row.insertCell();
+            const total = row.insertCell();
+
+            rolling.textContent = "--";
+            total.textContent = "--";
+
+            this.metricValues.set(name, {
+                rolling,
+                total
+            });
+        }
+
+        this.container.appendChild(table);
+    }
+
+    updateMetrics(metrics) {
+        for (const [name, cells] of this.metricValues) {
+            const values = metrics[name];
+
+            const decimals = name.includes("RMSE") ? 3 : 2;
+
+            const format = (value) =>
+                value === null ? "--" : value.toFixed(decimals);
+
+            cells.rolling.textContent = format(values.rolling);
+            cells.total.textContent = format(values.total);
+        }
     }
 }

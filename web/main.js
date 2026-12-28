@@ -85,11 +85,13 @@ async function setupParameterPanel(pyodide) {
         );
     }
 
+    parameterPanel.createMetricsTable();
+
     return parameterPanel;
 }
 
 
-function startAnimation(pyodide, renderer, output) {
+function startAnimation(pyodide, renderer, output, parameterPanel) {
     const dt = 0.02;
 
     let previousTime = null;
@@ -151,6 +153,8 @@ function startAnimation(pyodide, renderer, output) {
             const snapshot = JSON.parse(result);
 
             renderer.render(snapshot);
+
+            parameterPanel.updateMetrics(snapshot.metrics);
 
             output.textContent =
                 `Simulation time: ${snapshot.simulation_time.toFixed(2)} s`;
@@ -235,7 +239,7 @@ async function main() {
     renderer.render(JSON.parse(result));
 
     // Start the animation
-    startAnimation(pyodide, renderer, output);
+    startAnimation(pyodide, renderer, output, parameterPanel);
 }
 
 

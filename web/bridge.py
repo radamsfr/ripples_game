@@ -34,7 +34,10 @@ def get_simulation_snapshot(simulation):
             bubble.tolist()
             for bubble in simulation.bubble_positions
         ],
-        "uncertainty_ellipse": uncertainty_ellipse
+        "uncertainty_ellipse": uncertainty_ellipse,
+        "metrics": get_metric_values(simulation),
+        "expected_nees": int(simulation.fish.state.size),
+        "expected_nis": int(simulation.sensor.H.shape[0])
     }
 
     return json.dumps(snapshot)
@@ -93,3 +96,30 @@ def set_parameter_value(simulation, parameter_id, value):
     }
     
     parameter_setters[parameter_id](value)
+    
+    
+def get_metric_values(simulation):
+    metrics = simulation.metrics
+    baseline_metrics = simulation.baseline_metrics
+
+    def serialize(value):
+        return float(value) if value is not None else None
+
+    return {
+        "KF RMSE": {
+            "rolling": serialize(metrics.rolling_rmse),
+            "total": serialize(metrics.rmse)
+        },
+        "Baseline RMSE": {
+            "rolling": serialize(baseline_metrics.rolling_rmse),
+            "total": serialize(baseline_metrics.rmse)
+        },
+        "ANEES": {
+            "rolling": serialize(metrics.rolling_anees),
+            "total": serialize(metrics.anees)
+        },
+        "ANIS": {
+            "rolling": serialize(metrics.rolling_anis),
+            "total": serialize(metrics.anis)
+        }
+    }

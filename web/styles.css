@@ -285,6 +285,34 @@ h1 {
     text-align: right;
 }
 
+/* ==================================================
+   Metrics
+   ================================================== */
+
+/* Estimation metrics */
+.metrics-table {
+    width: 100%;
+    margin-top: 24px;
+    border-collapse: collapse;
+
+    font-size: var(--font-size-panel-content);
+    font-weight: var(--font-weight-ui);
+    line-height: 1.1;
+}
+
+.metrics-table th,
+.metrics-table td {
+    padding: 6px 0;
+    text-align: right;
+}
+
+.metrics-table th:first-child {
+    text-align: left;
+}
+
+.metrics-table thead {
+    border-bottom: 1px solid #999;
+}
 
 /* ==================================================
    Debugging output
