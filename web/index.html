@@ -12,6 +12,7 @@
     <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js" defer></script>
 
     <script src="pond.js" defer></script>
+    <script src="parameter_panel.js" defer></script>
     <script src="main.js" defer></script>
 </head>
 <body>
@@ -23,10 +24,9 @@
 
         <!-- Left panel -->
         <aside class="key-panel">
-            <details id="key-panel">
-                <summary>Key</summary>
+            <h2 class="panel-heading">Key</h2>
 
-                <div id="key-content">
+            <div id="key-content">
                     <ul class="legend">
                         <li>
                             <span>Fish</span>
@@ -50,7 +50,11 @@
 
                         <li>
                             <span>Fish Target</span>
-                            <span class="legend-marker target-icon">＋</span>
+                            <svg class="legend-marker target-icon"
+                                viewBox="2 2 20 20"
+                                aria-hidden="true">
+                                <path d="M5 12 H19 M12 5 V19" />
+                            </svg>
                         </li>
 
                         <li>
@@ -65,8 +69,7 @@
                     </ul>
 
                     <!-- Keyboard Shortcuts -->
-                </div>
-            </details>
+            </div>
         </aside>
 
         <!-- Center pond -->
@@ -89,7 +92,13 @@
         <!-- Right panel -->
         <aside class="parameter-panel">
             <details id="parameter-panel">
-                <summary>Adjust the params</summary>
+                <summary>
+                    <svg class="panel-caret" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M7 10 L12 15 L17 10" />
+                    </svg>
+                    Adjust the params
+                </summary>
 
                 <div id="parameter-content">
                     <!-- Sliders, metrics and reset buttons -->

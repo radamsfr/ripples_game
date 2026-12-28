@@ -1,12 +1,29 @@
-/* Global configuration */
+/* ==================================================
+   Global configuration
+   ================================================== */
+
 :root {
+    /* Typography */
     --font-ui: "Reenie Beanie", cursive;
+
+    --font-size-body: 24px;
+    --font-size-title: 56px;
+    --font-size-panel-heading: 26px;
+    --font-size-panel-content: 22px;
+    --font-size-button: 24px;
+    --font-size-debug: 12px;
+
+    --font-weight-ui: 700;
+
+    /* Colors */
+    --color-pond: #428b85;
+    --color-secondary-text: #666666;
 }
 
 body {
     margin: 0;
     font-family: var(--font-ui);
-    font-size: 24px;
+    font-size: var(--font-size-body);
 }
 
 button,
@@ -15,7 +32,10 @@ input {
 }
 
 
-/* Header */
+/* ==================================================
+   Header
+   ================================================== */
+
 header {
     text-align: center;
     padding: 32px 0;
@@ -23,13 +43,16 @@ header {
 
 h1 {
     margin: 0;
-    font-size: 56px;
-    font-weight: 700;
+    font-size: var(--font-size-title);
+    font-weight: var(--font-weight-ui);
     line-height: 1;
 }
 
 
-/* Main application layout */
+/* ==================================================
+   Application layout
+   ================================================== */
+
 .app-layout {
     display: grid;
 
@@ -47,7 +70,10 @@ h1 {
 }
 
 
-/* Pond */
+/* ==================================================
+   Pond
+   ================================================== */
+
 .pond-section {
     min-width: 0;
     text-align: center;
@@ -61,6 +87,7 @@ h1 {
 
 
 /* Pond controls */
+
 .pond-controls {
     display: flex;
     justify-content: center;
@@ -72,16 +99,26 @@ h1 {
 .pond-controls button {
     flex: 1;
     padding: 12px;
-    font-size: 24px;
-    font-weight: 700;
+
+    font-size: var(--font-size-button);
+    font-weight: var(--font-weight-ui);
+
     cursor: pointer;
 }
 
 
-/* Side panels */
+/* ==================================================
+   Side panels
+   ================================================== */
+
+/* Shared panel typography and layout */
 .key-panel,
 .parameter-panel {
     min-width: 0;
+
+    font-size: var(--font-size-panel-content);
+    font-weight: var(--font-weight-ui);
+    line-height: 1.1;
 }
 
 .key-panel {
@@ -91,23 +128,61 @@ h1 {
 
 .parameter-panel {
     justify-self: start;
+    width: 100%;
 }
 
-/* Collapsible panel headings */
-summary {
-    font-size: 26px;
-    font-weight: 700;
+/* Panel headings */
+.key-panel h2,
+.parameter-panel summary {
+    margin: 0;
+
+    font-size: var(--font-size-panel-heading);
+    font-weight: var(--font-weight-ui);
+    line-height: 1.2;
+}
+
+.parameter-panel summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    list-style: none;
     cursor: pointer;
     user-select: none;
 }
 
-/* Panel content */
+/* Hide the default browser dropdown marker */
+.parameter-panel summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Panel dropdown icon */
+.panel-caret {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#parameter-panel[open] .panel-caret {
+    transform: rotate(180deg);
+}
+
+/* Panel content spacing */
 #key-content,
 #parameter-content {
     margin-top: 20px;
 }
 
-/* Pond legend */
+
+/* ==================================================
+   Pond legend
+   ================================================== */
+
 .legend {
     list-style: none;
     margin: 0;
@@ -115,9 +190,6 @@ summary {
 
     display: grid;
     gap: 8px;
-
-    font-size: 22px;
-    font-weight: 700;
 }
 
 .legend li {
@@ -127,7 +199,9 @@ summary {
     gap: 12px;
 }
 
+
 /* Legend markers */
+
 .legend-marker {
     width: 14px;
     height: 14px;
@@ -154,33 +228,78 @@ summary {
     border: 1px dashed orange;
 }
 
-.target-icon {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    font-family: Arial, sans-serif;
-    font-size: 20px;
-    line-height: 1;
-}
-
 .bubble-icon {
-    border: 1px solid #428b85;
+    border: 1px solid var(--color-pond);
 }
 
 .uncertainty-icon {
     background-color: rgba(66, 139, 133, 0.2);
-    border: 1px dashed #428b85;
+    border: 1px dashed var(--color-pond);
 }
 
-/* Simulation debugging output */
+
+/* Fish target marker */
+.target-icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+
+/* ==================================================
+   Parameter sliders
+   ================================================== */
+
+.parameter-row {
+    margin-bottom: 16px;
+}
+
+.parameter-row label {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.parameter-concept {
+    color: var(--color-secondary-text);
+    margin-left: 6px;
+}
+
+.slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.slider-row input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+
+    accent-color: var(--color-pond);
+    cursor: pointer;
+}
+
+.parameter-value {
+    min-width: 48px;
+    text-align: right;
+}
+
+
+/* ==================================================
+   Debugging output
+   ================================================== */
+
 #output {
     font-family: monospace;
-    font-size: 12px;
+    font-size: var(--font-size-debug);
 }
 
 
-/* Responsive layout */
+/* ==================================================
+   Responsive layout
+   ================================================== */
+
 @media (max-width: 1000px) {
     .app-layout {
         grid-template-columns: minmax(0, 600px);
@@ -198,6 +317,6 @@ summary {
     }
  
     .legend li {
-    justify-content: flex-start;
-}
+        justify-content: flex-start;
+    }
 }

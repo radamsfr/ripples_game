@@ -16,8 +16,13 @@ async function loadPythonFiles(pyodide) {
         "web/bridge.py"
     ];
 
+    const timestamp = Date.now();
+
     for (const file of files) {
-        const response = await fetch(`../${file}`);
+        // const response = await fetch(`../${file}`);
+        const response = await fetch(`../${file}?t=${timestamp}`, {
+            cache: "no-store"
+        });
 
         if (!response.ok) {
             throw new Error(`Failed to load ${file}`);
@@ -36,6 +41,52 @@ async function loadPythonFiles(pyodide) {
 import sys
 sys.path.insert(0, "/ripples_game")
     `);
+}
+
+
+async function setupParameterPanel(pyodide) {
+    // Load shared UI configuration
+    const response = await fetch(
+        `../ui_config.json?t=${Date.now()}`,
+        { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to load UI configuration");
+    }
+
+    const config = await response.json();
+
+    // Retrieve current simulation parameters
+    const parameterValues = JSON.parse(
+        pyodide.runPython(`
+            get_parameter_values(simulation)
+        `)
+    );
+
+    const container =
+        document.getElementById("parameter-content");
+
+    const parameterPanel = new ParameterPanel(container);
+
+    // Generate sliders from configuration
+    for (const parameter of config.parameters) {
+        parameterPanel.addSlider(
+            parameter,
+            parameterValues[parameter.id],
+            (value) => {
+                pyodide.runPython(`
+                    set_parameter_value(
+                        simulation,
+                        ${JSON.stringify(parameter.id)},
+                        ${value}
+                    )
+                `);
+            }
+        );
+    }
+
+    return parameterPanel;
 }
 
 
@@ -160,7 +211,11 @@ async function main() {
     // Initialize the simulation
     const result = pyodide.runPython(`
         from simulation.engine import RipplesSimulation
-        from web.bridge import get_simulation_snapshot
+        from web.bridge import (
+            get_simulation_snapshot,
+            get_parameter_values,
+            set_parameter_value
+        )
 
         simulation = RipplesSimulation()
 
@@ -173,6 +228,9 @@ async function main() {
 
     // Initialize pond controls
     setupPondControls(renderer);
+
+    // Initialize parameter panel
+    const parameterPanel = await setupParameterPanel(pyodide);
 
     // Render the initial state
     renderer.render(JSON.parse(result));
