@@ -314,6 +314,22 @@ h1 {
     border-bottom: 1px solid #999;
 }
 
+.metrics-table .legend-marker {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.expected-metrics {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+
+    font-size: var(--font-size-panel-content);
+    font-weight: var(--font-weight-ui);
+}
+
 /* ==================================================
    Debugging output
    ================================================== */

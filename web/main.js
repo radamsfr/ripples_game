@@ -154,7 +154,11 @@ function startAnimation(pyodide, renderer, output, parameterPanel) {
 
             renderer.render(snapshot);
 
-            parameterPanel.updateMetrics(snapshot.metrics);
+            parameterPanel.updateMetrics(
+                snapshot.metrics,
+                snapshot.expected_nees,
+                snapshot.expected_nis
+            );
 
             output.textContent =
                 `Simulation time: ${snapshot.simulation_time.toFixed(2)} s`;

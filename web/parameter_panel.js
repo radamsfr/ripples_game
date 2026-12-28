@@ -94,7 +94,19 @@ class ParameterPanel {
 
             const label = document.createElement("th");
             label.scope = "row";
-            label.textContent = name;
+            
+            if (name === "KF RMSE" || name === "Baseline RMSE") {
+                const marker = document.createElement("span");
+
+                marker.className =
+                    name === "KF RMSE"
+                        ? "legend-marker kalman-duck-icon"
+                        : "legend-marker baseline-duck-icon";
+
+                label.append(marker);
+            }
+
+            label.append(name);
 
             row.appendChild(label);
 
@@ -111,9 +123,22 @@ class ParameterPanel {
         }
 
         this.container.appendChild(table);
+        
+        const expectedValues = document.createElement("div");
+        expectedValues.className = "expected-metrics";
+
+        this.expectedNEES = document.createElement("span");
+        this.expectedNIS = document.createElement("span");
+
+        expectedValues.append(
+            this.expectedNEES,
+            this.expectedNIS
+        );
+
+        this.container.appendChild(expectedValues);
     }
 
-    updateMetrics(metrics) {
+    updateMetrics(metrics, expectedNEES, expectedNIS) {
         for (const [name, cells] of this.metricValues) {
             const values = metrics[name];
 
@@ -125,5 +150,11 @@ class ParameterPanel {
             cells.rolling.textContent = format(values.rolling);
             cells.total.textContent = format(values.total);
         }
+
+        this.expectedNEES.textContent =
+            `Expected NEES: ${expectedNEES.toFixed(1)}`;
+
+        this.expectedNIS.textContent =
+            `Expected NIS: ${expectedNIS.toFixed(1)}`;
     }
 }
