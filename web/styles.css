@@ -35,6 +35,15 @@ input {
     font-family: inherit;
 }
 
+button {
+    color: inherit;
+}
+
+button:disabled {
+    color: #999999;
+    cursor: default;
+}
+
 
 /* ==================================================
    Header
