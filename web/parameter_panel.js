@@ -174,6 +174,39 @@ class ParameterPanel {
     }
 
 
+    resetParameters(defaultValues) {
+        for (const [id, slider] of this.sliders) {
+            slider.value = defaultValues[id];
+
+            slider.dispatchEvent(new Event("input"));
+        }
+    }
+
+
+    createResetButtons(onResetParams, onResetMetrics) {
+        const container = document.createElement("div");
+        container.className = "reset-controls";
+
+        const resetParamsButton = document.createElement("button");
+
+        resetParamsButton.id = "reset-params-button";
+        resetParamsButton.type = "button";
+        resetParamsButton.textContent = "Reset params";
+        resetParamsButton.addEventListener("click", onResetParams);
+
+        const resetMetricsButton = document.createElement("button");
+
+        resetMetricsButton.id = "reset-metrics-button";
+        resetMetricsButton.type = "button";
+        resetMetricsButton.textContent = "Reset metrics";
+        resetMetricsButton.addEventListener("click", onResetMetrics);
+
+        container.append(resetParamsButton, resetMetricsButton);
+
+        this.container.appendChild(container);
+    }
+
+
     createTooltip(name, description) {
         const wrapper = document.createElement("span");
         wrapper.className = "info-tooltip";

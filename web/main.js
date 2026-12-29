@@ -87,6 +87,25 @@ async function setupParameterPanel(pyodide) {
 
     parameterPanel.createMetricsTable(config.metric_tooltips);
 
+    parameterPanel.createResetButtons(
+        () => {
+            parameterPanel.resetParameters(parameterValues);
+        },
+        () => {
+            const result = pyodide.runPython(`
+                reset_metrics(simulation)
+            `);
+
+            const snapshot = JSON.parse(result);
+
+            parameterPanel.updateMetrics(
+                snapshot.metrics,
+                snapshot.expected_nees,
+                snapshot.expected_nis
+            );
+        }
+    );
+
     return parameterPanel;
 }
 
@@ -247,7 +266,8 @@ async function main() {
         from web.bridge import (
             get_simulation_snapshot,
             get_parameter_values,
-            set_parameter_value
+            set_parameter_value,
+            reset_metrics
         )
 
         simulation = RipplesSimulation()

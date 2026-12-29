@@ -123,3 +123,10 @@ def get_metric_values(simulation):
             "total": serialize(metrics.anis)
         }
     }
+    
+
+def reset_metrics(simulation):
+    simulation.metrics.reset()
+    simulation.baseline_metrics.reset()
+
+    return get_simulation_snapshot(simulation)

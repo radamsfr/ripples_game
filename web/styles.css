@@ -289,6 +289,7 @@ h1 {
     text-align: right;
 }
 
+
 /* ==================================================
    Metrics
    ================================================== */
@@ -333,6 +334,37 @@ h1 {
     font-size: var(--font-size-panel-content);
     font-weight: var(--font-weight-ui);
 }
+
+
+/* ==================================================
+   Reset controls
+   ================================================== */
+
+.reset-controls {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 16px;
+}
+
+.reset-controls button {
+    flex: 1;
+    padding: 10px;
+
+    font-family: var(--font-technical);
+    font-size: var(--font-size-technical);
+    font-weight: var(--font-weight-technical);
+
+    background-color: #eeeeee;
+    border: 1px solid #999999;
+
+    cursor: pointer;
+}
+
+.reset-controls button:hover {
+    background-color: #dddddd;
+}
+
 
 /* ==================================================
    Tooltips
