@@ -103,11 +103,16 @@ h1 {
 .pond-controls button {
     flex: 1;
     padding: 12px;
-
     font-size: var(--font-size-button);
     font-weight: var(--font-weight-ui);
-
+    background-color: #eeeeee;
+    border: 1px solid #999999;
+    border-radius: 0;
     cursor: pointer;
+}
+
+.pond-controls button:hover:not(:disabled) {
+    background-color: #dddddd;
 }
 
 
