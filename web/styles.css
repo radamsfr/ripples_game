@@ -172,7 +172,8 @@ h1 {
     stroke-linejoin: round;
 }
 
-#parameter-panel[open] .panel-caret {
+#parameter-panel[open] .panel-caret,
+#shortcut-panel[open] .panel-caret {
     transform: rotate(180deg);
 }
 
@@ -248,6 +249,57 @@ h1 {
     stroke: currentColor;
     stroke-width: 2.5;
     stroke-linecap: round;
+}
+
+
+/* ==================================================
+   Keyboard shortcuts
+   ================================================== */
+
+#shortcut-panel {
+    margin-top: 24px;
+}
+
+#shortcut-panel summary {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+
+    font-size: var(--font-size-panel-content);
+    font-weight: var(--font-weight-ui);
+
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+#shortcut-panel summary::-webkit-details-marker {
+    display: none;
+}
+
+.shortcut-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+
+    margin: 16px 0 0;
+
+    font-size: var(--font-size-panel-content);
+    font-weight: var(--font-weight-ui);
+    line-height: 1.1;
+}
+
+.shortcut-list dd {
+    margin: 0;
+}
+
+.shortcut-list kbd {
+    font-family: var(--font-technical);
+    font-size: var(--font-size-technical);
+    font-weight: 500;
+    color: var(--color-secondary-text);
 }
 
 
@@ -520,6 +572,10 @@ h1 {
     }
  
     .legend li {
+        justify-content: flex-start;
+    }
+
+    #shortcut-panel summary {
         justify-content: flex-start;
     }
 }

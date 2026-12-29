@@ -248,6 +248,63 @@ function setupPondControls(renderer) {
 }
 
 
+function setupKeyboardShortcuts() {
+    document.addEventListener("keydown", (event) => {
+        // Ignore repeated presses and browser shortcuts
+        if (
+            event.repeat ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            event.defaultPrevented
+        ) {
+            return;
+        }
+
+        const target = event.target;
+
+        // Preserve normal text input
+        if (
+            target.isContentEditable ||
+            target.closest("input:not([type='range']), textarea, select")
+        ) {
+            return;
+        }
+
+        const key = event.key.toLowerCase();
+
+        // Preserve native Space behavior on focused controls
+        if (
+            key === " " &&
+            target.closest("button, input, summary, a")
+        ) {
+            return;
+        }
+
+        const shortcuts = {
+            " ": "pause-button",
+            "d": "duck-pov-button",
+            "c": "compare-ducks-button",
+            "r": event.shiftKey
+                ? "reset-params-button"
+                : "reset-metrics-button"
+        };
+
+        if (key === "a") {
+            const panel = document.getElementById("parameter-panel");
+
+            panel.open = !panel.open;
+
+            event.preventDefault();
+        } else if (shortcuts[key]) {
+            document.getElementById(shortcuts[key]).click();
+
+            event.preventDefault();
+        }
+    });
+}
+
+
 async function main() {
     const output = document.getElementById("output");
 
@@ -291,6 +348,9 @@ async function main() {
 
     // Start the animation
     startAnimation(pyodide, renderer, output, parameterPanel, initialSnapshot);
+
+    // Initialize keyboard shortcuts
+    setupKeyboardShortcuts();
 }
 
 
