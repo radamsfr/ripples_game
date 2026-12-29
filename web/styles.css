@@ -19,7 +19,6 @@
 
     --font-technical: "DM Sans", sans-serif;
     --font-size-technical: 13px;
-    --font-weight-technical: 400;
 
     /* Colors */
     --color-pond: #4b9698;
@@ -97,7 +96,6 @@ header {
 h1 {
     margin: 0;
     font-size: var(--font-size-title);
-    font-weight: var(--font-weight-ui);
     line-height: 1;
 }
 
@@ -189,7 +187,6 @@ h1 {
     margin: 0;
 
     font-size: var(--font-size-panel-heading);
-    font-weight: var(--font-weight-ui);
     line-height: 1.2;
 }
 
@@ -295,7 +292,11 @@ h1 {
 }
 
 .uncertainty-icon {
-    background-color: rgba(66, 139, 133, 0.2);
+    background-color: color-mix(
+        in srgb,
+        var(--color-pond) 20%,
+        transparent
+    );
     border: 1px dashed var(--color-pond);
 }
 
@@ -324,7 +325,6 @@ h1 {
     gap: 8px;
 
     font-size: var(--font-size-panel-content);
-    font-weight: var(--font-weight-ui);
 
     list-style: none;
     cursor: pointer;
@@ -404,10 +404,6 @@ h1 {
     width: 100%;
     margin-top: 24px;
     border-collapse: collapse;
-
-    font-size: var(--font-size-panel-content);
-    font-weight: var(--font-weight-ui);
-    line-height: 1.1;
 }
 
 .metrics-table th,
@@ -435,9 +431,6 @@ h1 {
     justify-content: space-between;
     gap: 12px;
     margin-top: 8px;
-
-    font-size: var(--font-size-panel-content);
-    font-weight: var(--font-weight-ui);
 }
 
 
