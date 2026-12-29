@@ -354,7 +354,19 @@ async function main() {
 }
 
 
-main().catch(error => {
-    console.error(error);
-    document.getElementById("output").textContent = error.message;
-});
+function setupIntroScreen() {
+    const introScreen = document.getElementById("intro-screen");
+    const pondApp = document.getElementById("pond-app");
+
+    introScreen.addEventListener("click", () => {
+        introScreen.hidden = true;
+        pondApp.hidden = false;
+
+        main().catch(error => {
+            console.error(error);
+            document.getElementById("output").textContent = error.message;
+        });
+    }, { once: true });
+}
+
+setupIntroScreen();

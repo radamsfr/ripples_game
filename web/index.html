@@ -16,126 +16,147 @@
     <script src="main.js" defer></script>
 </head>
 <body>
-    <header>
-        <h1>Ripples</h1>
-    </header>
+    <!-- Introduction screen -->
+    <section id="intro-screen" aria-labelledby="intro-title">
+        <h1 id="intro-title">Ripples</h1>
 
-    <main class="app-layout">
+        <p class="intro-description">
+            An interactive Kalman filter visualizer.
+            Guide a fish that leaves behind a trail of 
+            (noisy) bubbles and watch a duck estimate 
+            its location.
+        </p>
 
-        <!-- Left panel -->
-        <aside class="key-panel">
-            <h2 class="panel-heading">Key</h2>
+        <button id="enter-pond-button" type="button">
+            click anywhere to enter the pond
+        </button>
+    </section>
 
-            <div id="key-content">
-                    <ul class="legend">
-                        <li>
-                            <span>Fish</span>
-                            <span class="legend-marker fish-icon"></span>
-                        </li>
+    <!-- Pond application -->
+    <div id="pond-app" hidden>
 
-                        <li>
-                            <span>Kalman Filter Duck</span>
-                            <span class="legend-marker kalman-duck-icon"></span>
-                        </li>
+        <header>
+            <h1>Ripples</h1>
+        </header>
 
-                        <li>
-                            <span>Baseline Duck</span>
-                            <span class="legend-marker baseline-duck-icon"></span>
-                        </li>
+        <main class="app-layout">
 
-                        <li>
-                            <span>Estimated Fish</span>
-                            <span class="legend-marker phantom-fish-icon"></span>
-                        </li>
+            <!-- Left panel -->
+            <aside class="key-panel">
+                <h2 class="panel-heading">Key</h2>
 
-                        <li>
-                            <span>Fish Target</span>
-                            <svg class="legend-marker target-icon"
-                                viewBox="2 2 20 20"
-                                aria-hidden="true">
-                                <path d="M5 12 H19 M12 5 V19" />
-                            </svg>
-                        </li>
+                <div id="key-content">
+                        <ul class="legend">
+                            <li>
+                                <span>Fish</span>
+                                <span class="legend-marker fish-icon"></span>
+                            </li>
 
-                        <li>
-                            <span>Bubble Measurement</span>
-                            <span class="legend-marker bubble-icon"></span>
-                        </li>
+                            <li>
+                                <span>Kalman Filter Duck</span>
+                                <span class="legend-marker kalman-duck-icon"></span>
+                            </li>
 
-                        <li>
-                            <span>95% Uncertainty Region</span>
-                            <span class="legend-marker uncertainty-icon"></span>
-                        </li>
-                    </ul>
+                            <li>
+                                <span>Baseline Duck</span>
+                                <span class="legend-marker baseline-duck-icon"></span>
+                            </li>
 
-                    <!-- Keyboard shortcuts -->
-                    <details id="shortcut-panel">
-                        <summary>
-                            <svg class="panel-caret"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true">
-                                <circle cx="12" cy="12" r="10" />
-                                <path d="M7 10 L12 15 L17 10" />
-                            </svg>
+                            <li>
+                                <span>Estimated Fish</span>
+                                <span class="legend-marker phantom-fish-icon"></span>
+                            </li>
 
-                            Keyboard shortcuts
-                        </summary>
+                            <li>
+                                <span>Fish Target</span>
+                                <svg class="legend-marker target-icon"
+                                    viewBox="2 2 20 20"
+                                    aria-hidden="true">
+                                    <path d="M5 12 H19 M12 5 V19" />
+                                </svg>
+                            </li>
 
-                        <dl class="shortcut-list">
-                            <dt>Duck POV</dt>
-                            <dd><kbd>D</kbd></dd>
+                            <li>
+                                <span>Bubble Measurement</span>
+                                <span class="legend-marker bubble-icon"></span>
+                            </li>
 
-                            <dt>Pause / Resume</dt>
-                            <dd><kbd>Space</kbd></dd>
+                            <li>
+                                <span>95% Uncertainty Region</span>
+                                <span class="legend-marker uncertainty-icon"></span>
+                            </li>
+                        </ul>
 
-                            <dt>Compare Ducks</dt>
-                            <dd><kbd>C</kbd></dd>
+                        <!-- Keyboard shortcuts -->
+                        <details id="shortcut-panel">
+                            <summary>
+                                <svg class="panel-caret"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M7 10 L12 15 L17 10" />
+                                </svg>
 
-                            <dt>Adjust the params</dt>
-                            <dd><kbd>A</kbd></dd>
+                                Keyboard shortcuts
+                            </summary>
 
-                            <dt>Reset metrics</dt>
-                            <dd><kbd>R</kbd></dd>
+                            <dl class="shortcut-list">
+                                <dt>Duck POV</dt>
+                                <dd><kbd>D</kbd></dd>
 
-                            <dt>Reset params</dt>
-                            <dd><kbd>Shift + R</kbd></dd>
-                        </dl>
-                    </details>
-            </div>
-        </aside>
+                                <dt>Pause / Resume</dt>
+                                <dd><kbd>Space</kbd></dd>
 
-        <!-- Center pond -->
-        <section class="pond-section">
-            <canvas id="pond" width="600" height="600"></canvas>
+                                <dt>Compare Ducks</dt>
+                                <dd><kbd>C</kbd></dd>
 
-            <div class="pond-controls">
-                <button id="duck-pov-button" disabled>Duck POV</button>
+                                <dt>Adjust the params</dt>
+                                <dd><kbd>A</kbd></dd>
 
-                <button id="pause-button" disabled>Pause</button>
+                                <dt>Reset metrics</dt>
+                                <dd><kbd>R</kbd></dd>
 
-                <button id="compare-ducks-button" disabled>Compare Ducks</button>
-            </div>
-
-            <pre id="output">Loading Python...</pre>
-        </section>
-
-        <!-- Right panel -->
-        <aside class="parameter-panel">
-            <details id="parameter-panel">
-                <summary>
-                    <svg class="panel-caret" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M7 10 L12 15 L17 10" />
-                    </svg>
-                    Adjust the params
-                </summary>
-
-                <div id="parameter-content">
-                    <!-- Sliders, metrics and reset buttons -->
+                                <dt>Reset params</dt>
+                                <dd><kbd>Shift + R</kbd></dd>
+                            </dl>
+                        </details>
                 </div>
-            </details>
-        </aside>
+            </aside>
 
-    </main>
+            <!-- Center pond -->
+            <section class="pond-section">
+                <canvas id="pond" width="600" height="600"></canvas>
+
+                <div class="pond-controls">
+                    <button id="duck-pov-button" disabled>Duck POV</button>
+
+                    <button id="pause-button" disabled>Pause</button>
+
+                    <button id="compare-ducks-button" disabled>Compare Ducks</button>
+                </div>
+
+                <pre id="output">Loading Python...</pre>
+            </section>
+
+            <!-- Right panel -->
+            <aside class="parameter-panel">
+                <details id="parameter-panel">
+                    <summary>
+                        <svg class="panel-caret" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M7 10 L12 15 L17 10" />
+                        </svg>
+                        Adjust the params
+                    </summary>
+
+                    <div id="parameter-content">
+                        <!-- Sliders, metrics and reset buttons -->
+                    </div>
+                </details>
+            </aside>
+
+        </main>
+
+    </div>
 </body>
 </html>
