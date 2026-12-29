@@ -6,6 +6,25 @@ class PondRenderer {
         this.pondSize = 10;
         this.scale = canvas.width / this.pondSize;
 
+        // Load color palette from CSS
+        const styles = getComputedStyle(document.documentElement);
+
+        const getColor = (name) =>
+            styles.getPropertyValue(`--color-${name}`).trim();
+
+        this.colors = {
+            pond: getColor("pond"),
+            fish: getColor("fish"),
+            kalmanDuck: getColor("kalman-duck"),
+            baselineDuck: getColor("baseline-duck"),
+            target: getColor("target"),
+            bubble: getColor("bubble"),
+            phantomFish: getColor("phantom-fish"),
+            phantomOutline: getColor("phantom-outline"),
+            uncertaintyFill: getColor("uncertainty-fill"),
+            uncertaintyOutline: getColor("uncertainty-outline")
+        };
+
         // Visibility states
         this.fishIsVisible = true;
         this.comparisonIsVisible = false;
@@ -26,7 +45,7 @@ class PondRenderer {
     }
 
     drawBackground() {
-        this.ctx.fillStyle = "#428b85";
+        this.ctx.fillStyle = this.colors.pond;
 
         this.ctx.fillRect(
             0,
@@ -72,7 +91,7 @@ class PondRenderer {
         this.ctx.moveTo(x, y - halfLength);
         this.ctx.lineTo(x, y + halfLength);
 
-        this.ctx.strokeStyle = "white";
+        this.ctx.strokeStyle = this.colors.target;
         this.ctx.lineWidth = 0.024 * this.scale;
         this.ctx.stroke();
     }
@@ -81,23 +100,14 @@ class PondRenderer {
         const radius = 0.14;
 
         // Translucent interior
-        this.drawCircle(
-            position,
-            radius,
-            "rgba(255, 165, 0, 0.35)"
-        );
+        this.drawCircle(position, radius, this.colors.phantomFish);
 
         // Dashed circumference
         this.ctx.save();
 
         this.ctx.setLineDash([3, 3]);
 
-        this.drawCircle(
-            position,
-            radius,
-            "rgba(255, 220, 170, 0.9)",
-            false
-        );
+        this.drawCircle(position, radius, this.colors.phantomOutline, false);
 
         this.ctx.restore();
     }
@@ -124,10 +134,10 @@ class PondRenderer {
             2 * Math.PI
         );
 
-        this.ctx.fillStyle = "rgba(224, 255, 255, 0.2)";
+        this.ctx.fillStyle = this.colors.uncertaintyFill;
         this.ctx.fill();
 
-        this.ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+        this.ctx.strokeStyle = this.colors.uncertaintyOutline;
         this.ctx.lineWidth = 1.5;
         this.ctx.setLineDash([4, 4]);
         this.ctx.stroke();
@@ -151,7 +161,7 @@ class PondRenderer {
 
         // Bubbles
         for (const bubble of snapshot.bubble_positions) {
-            this.drawCircle(bubble, 0.065, "lightcyan", false);
+            this.drawCircle(bubble, 0.065, this.colors.bubble, false);
         }
 
         // Estimated fish
@@ -161,20 +171,16 @@ class PondRenderer {
 
         // True fish
         if (this.fishIsVisible) {
-            this.drawCircle(snapshot.fish_position, 0.14, "orange");
+            this.drawCircle(snapshot.fish_position, 0.14, this.colors.fish);
         }
-
-        // Kalman duck
-        this.drawCircle(snapshot.duck_position, 0.16, "gold");
 
         // Baseline duck
         if (this.comparisonIsVisible) {
-            this.drawCircle(
-                snapshot.baseline_duck_position,
-                0.16,
-                "#c5a3d8"
-            );
+            this.drawCircle(snapshot.baseline_duck_position, 0.16, this.colors.baselineDuck);
         }
+
+        // Kalman duck
+        this.drawCircle(snapshot.duck_position, 0.16, this.colors.kalmanDuck);
 
         // Target position
         if (this.fishIsVisible) {

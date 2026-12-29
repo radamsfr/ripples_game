@@ -10,24 +10,45 @@
     --font-size-title: 56px;
     --font-size-panel-heading: 26px;
     --font-size-panel-content: 22px;
-    --font-size-button: 24px;
-    --font-size-debug: 12px;
+    --font-size-button: 16px;
+    --font-size-timer: 12px;
 
     --font-weight-ui: 700;
+    --font-weight-button: 500;
+    --font-weight-technical: 400;
 
     --font-technical: "DM Sans", sans-serif;
     --font-size-technical: 13px;
     --font-weight-technical: 400;
 
     /* Colors */
-    --color-pond: #428b85;
+    --color-pond: #4b9698;
+    --color-fish: #e85d04;
+    --color-kalman-duck: #ffd700;
+    --color-baseline-duck: #9956bc;
+    --color-target: #000000;
+    --color-bubble: #e0ffff;
+
+    --color-phantom-fish: rgba(255, 165, 0, 0.35);
+    --color-phantom-outline: rgba(255, 220, 170, 0.9);
+
+    --color-uncertainty-fill: rgba(224, 255, 255, 0.2);
+    --color-uncertainty-outline: rgba(255, 255, 255, 0.5);
+
+    --color-background: #f5f3eb;
+    --color-slider: #428b85;
+    --color-button: #eae7dd;
+    --color-button-border: #b6b2a6;
+    --color-button-hover: #dfdbcf;
+
     --color-secondary-text: #666666;
 }
 
 body {
     margin: 0;
-    font-family: var(--font-ui);
+    font-family: var(--font-technical);
     font-size: var(--font-size-body);
+    background-color: var(--color-background);
 }
 
 button,
@@ -44,6 +65,25 @@ button:disabled {
     cursor: default;
 }
 
+.pond-controls button,
+.reset-controls button {
+    background-color: var(--color-button);
+    border: 1px solid var(--color-button-border);
+    border-radius: 0;
+}
+
+.pond-controls button:hover:not(:disabled),
+.reset-controls button:hover:not(:disabled) {
+    background-color: var(--color-button-hover);
+}
+
+h1,
+.key-panel h2,
+.parameter-panel summary,
+#shortcut-panel summary {
+    font-family: var(--font-ui);
+    font-weight: var(--font-weight-ui);
+}
 
 /* ==================================================
    Header
@@ -112,16 +152,10 @@ h1 {
 .pond-controls button {
     flex: 1;
     padding: 12px;
+    font-family: var(--font-technical);
     font-size: var(--font-size-button);
-    font-weight: var(--font-weight-ui);
-    background-color: #eeeeee;
-    border: 1px solid #999999;
-    border-radius: 0;
+    font-weight: var(--font-weight-button);
     cursor: pointer;
-}
-
-.pond-controls button:hover:not(:disabled) {
-    background-color: #dddddd;
 }
 
 
@@ -197,6 +231,15 @@ h1 {
     margin-top: 20px;
 }
 
+/* Shared legend and shortcut typography */
+.legend,
+.shortcut-list {
+    font-family: var(--font-ui);
+    font-size: var(--font-size-panel-content);
+    font-weight: var(--font-weight-ui);
+    line-height: 1.2;
+}
+
 
 /* ==================================================
    Pond legend
@@ -231,20 +274,20 @@ h1 {
 }
 
 .fish-icon {
-    background-color: orange;
+    background-color: var(--color-fish);
 }
 
 .kalman-duck-icon {
-    background-color: gold;
+    background-color: var(--color-kalman-duck);
 }
 
 .baseline-duck-icon {
-    background-color: #c5a3d8;
+    background-color: var(--color-baseline-duck);
 }
 
 .phantom-fish-icon {
-    background-color: rgba(255, 165, 0, 0.35);
-    border: 1px dashed orange;
+    background-color: var(--color-phantom-fish);
+    border: 1px dashed var(--color-fish);
 }
 
 .bubble-icon {
@@ -299,10 +342,6 @@ h1 {
     gap: 8px 12px;
 
     margin: 16px 0 0;
-
-    font-size: var(--font-size-panel-content);
-    font-weight: var(--font-weight-ui);
-    line-height: 1.1;
 }
 
 .shortcut-list dd {
@@ -346,7 +385,7 @@ h1 {
     min-width: 0;
     margin: 0;
 
-    accent-color: var(--color-pond);
+    accent-color: var(--color-slider);
     cursor: pointer;
 }
 
@@ -421,14 +460,7 @@ h1 {
     font-size: var(--font-size-technical);
     font-weight: var(--font-weight-technical);
 
-    background-color: #eeeeee;
-    border: 1px solid #999999;
-
     cursor: pointer;
-}
-
-.reset-controls button:hover {
-    background-color: #dddddd;
 }
 
 
@@ -556,12 +588,13 @@ h1 {
 }
 
 /* ==================================================
-   Debugging output
+   Simulation timer
    ================================================== */
 
 #output {
-    font-family: monospace;
-    font-size: var(--font-size-debug);
+    font-family: var(--font-technical);
+    font-size: var(--font-size-timer);
+    font-variant-numeric: tabular-nums;
 }
 
 
