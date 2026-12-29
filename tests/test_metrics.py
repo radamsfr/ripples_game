@@ -87,6 +87,32 @@ def test_rolling_rmse():
         np.sqrt(14 / 3)
     )
     
+def test_rolling_anees():
+    metrics = EstimationMetrics(window_size=2)
+
+    for error in [1.0, 2.0, 3.0]:
+        metrics.incorporate_nees(
+            np.full(4, error),
+            np.zeros(4),
+            np.eye(4)
+        )
+
+    np.testing.assert_allclose(metrics.rolling_anees, 26.0)
+    np.testing.assert_allclose(metrics.anees, 56 / 3)
+
+
+def test_rolling_anis():
+    metrics = EstimationMetrics(nis_window_size=2)
+
+    for error in [1.0, 2.0, 3.0]:
+        metrics.incorporate_nis(
+            np.full(2, error),
+            np.eye(2)
+        )
+
+    np.testing.assert_allclose(metrics.rolling_anis, 13.0)
+    np.testing.assert_allclose(metrics.anis, 28 / 3)
+    
 def test_reset_metrics():
     metrics = EstimationMetrics()
 
