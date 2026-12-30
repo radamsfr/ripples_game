@@ -50,6 +50,9 @@ function setupPondControls(renderer) {
     const compareDucksButton =
         document.getElementById("compare-ducks-button");
 
+    const minimalModeButton =
+        document.getElementById("minimal-mode-button");
+    
     // Duck POV
     duckPovButton.addEventListener("click", () => {
         renderer.fishIsVisible = !renderer.fishIsVisible;
@@ -69,13 +72,24 @@ function setupPondControls(renderer) {
             : "Compare Ducks";
     });
 
+    // Minimal mode
+    minimalModeButton.addEventListener("click", () => {
+        renderer.minimalMode = !renderer.minimalMode;
+
+        minimalModeButton.setAttribute(
+            "aria-pressed",
+            String(renderer.minimalMode)
+        );
+    });
+
     // Enable controls after initialization
     duckPovButton.disabled = false;
     compareDucksButton.disabled = false;
+    minimalModeButton.disabled = false;
 }
 
 
-function setupKeyboardShortcuts() {
+function setupKeyboardShortcuts(renderer) {
     document.addEventListener("keydown", (event) => {
         // Ignore repeated presses and browser shortcuts
         if (
@@ -112,6 +126,7 @@ function setupKeyboardShortcuts() {
             " ": "pause-button",
             "d": "duck-pov-button",
             "c": "compare-ducks-button",
+            "m": "minimal-mode-button",
             "r": event.shiftKey
                 ? "reset-params-button"
                 : "reset-metrics-button"
@@ -123,6 +138,7 @@ function setupKeyboardShortcuts() {
             panel.open = !panel.open;
 
             event.preventDefault();
+            
         } else if (shortcuts[key]) {
             document.getElementById(shortcuts[key]).click();
 
@@ -357,6 +373,8 @@ async function initializePond() {
             parameterPanel,
             initialSnapshot
         );
+
+        setupKeyboardShortcuts(renderer);
     };
 }
 

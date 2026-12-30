@@ -77,14 +77,16 @@ button:disabled {
 }
 
 .pond-controls button,
-.reset-controls button {
+.reset-controls button,
+.shortcut-button {
     background-color: var(--color-button);
     border: 1px solid var(--color-button-border);
     border-radius: 0;
 }
 
 .pond-controls button:hover:not(:disabled),
-.reset-controls button:hover:not(:disabled) {
+.reset-controls button:hover:not(:disabled),
+.shortcut-button:hover:not(:disabled) {
     background-color: var(--color-button-hover);
 }
 
@@ -441,6 +443,19 @@ h1 {
     font-size: var(--font-size-technical);
     font-weight: 500;
     color: var(--color-secondary-text);
+}
+
+.shortcut-button {
+    padding: 2px 8px;
+    cursor: pointer;
+}
+
+.shortcut-button[aria-pressed="true"] {
+    border-color: var(--color-pond);
+}
+
+.shortcut-button[aria-pressed="true"] kbd {
+    color: var(--color-pond);
 }
 
 

@@ -32,6 +32,7 @@ class PondRenderer {
         // Visibility states
         this.fishIsVisible = true;
         this.comparisonIsVisible = false;
+        this.minimalMode = false;
     }
 
     worldToCanvas(position) {
