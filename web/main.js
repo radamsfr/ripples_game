@@ -43,6 +43,95 @@ sys.path.insert(0, "/ripples_game")
 }
 
 
+function setupPondControls(renderer) {
+    const duckPovButton =
+        document.getElementById("duck-pov-button");
+
+    const compareDucksButton =
+        document.getElementById("compare-ducks-button");
+
+    // Duck POV
+    duckPovButton.addEventListener("click", () => {
+        renderer.fishIsVisible = !renderer.fishIsVisible;
+
+        duckPovButton.textContent = renderer.fishIsVisible
+            ? "Duck POV"
+            : "Show Fish";
+    });
+
+    // Duck comparison
+    compareDucksButton.addEventListener("click", () => {
+        renderer.comparisonIsVisible =
+            !renderer.comparisonIsVisible;
+
+        compareDucksButton.textContent = renderer.comparisonIsVisible
+            ? "Hide Second Duck"
+            : "Compare Ducks";
+    });
+
+    // Enable controls after initialization
+    duckPovButton.disabled = false;
+    compareDucksButton.disabled = false;
+}
+
+
+function setupKeyboardShortcuts() {
+    document.addEventListener("keydown", (event) => {
+        // Ignore repeated presses and browser shortcuts
+        if (
+            event.repeat ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            event.defaultPrevented
+        ) {
+            return;
+        }
+
+        const target = event.target;
+
+        // Preserve normal text input
+        if (
+            target.isContentEditable ||
+            target.closest("input:not([type='range']), textarea, select")
+        ) {
+            return;
+        }
+
+        const key = event.key.toLowerCase();
+
+        // Preserve native Space behavior on focused controls
+        if (
+            key === " " &&
+            target.closest("button, input, summary, a")
+        ) {
+            return;
+        }
+
+        const shortcuts = {
+            " ": "pause-button",
+            "d": "duck-pov-button",
+            "c": "compare-ducks-button",
+            "r": event.shiftKey
+                ? "reset-params-button"
+                : "reset-metrics-button"
+        };
+
+        if (key === "a") {
+            const panel = document.getElementById("parameter-panel");
+
+            panel.open = !panel.open;
+
+            event.preventDefault();
+        } else if (shortcuts[key]) {
+            document.getElementById(shortcuts[key]).click();
+
+            event.preventDefault();
+        }
+    });
+}
+
+
 async function setupParameterPanel(pyodide) {
     // Load shared UI configuration
     const response = await fetch(
@@ -213,95 +302,6 @@ function startAnimation(pyodide, renderer, output, parameterPanel, initialSnapsh
     }
 
     requestAnimationFrame(updateFrame);
-}
-
-
-function setupPondControls(renderer) {
-    const duckPovButton =
-        document.getElementById("duck-pov-button");
-
-    const compareDucksButton =
-        document.getElementById("compare-ducks-button");
-
-    // Duck POV
-    duckPovButton.addEventListener("click", () => {
-        renderer.fishIsVisible = !renderer.fishIsVisible;
-
-        duckPovButton.textContent = renderer.fishIsVisible
-            ? "Duck POV"
-            : "Show Fish";
-    });
-
-    // Duck comparison
-    compareDucksButton.addEventListener("click", () => {
-        renderer.comparisonIsVisible =
-            !renderer.comparisonIsVisible;
-
-        compareDucksButton.textContent = renderer.comparisonIsVisible
-            ? "Hide Second Duck"
-            : "Compare Ducks";
-    });
-
-    // Enable controls after initialization
-    duckPovButton.disabled = false;
-    compareDucksButton.disabled = false;
-}
-
-
-function setupKeyboardShortcuts() {
-    document.addEventListener("keydown", (event) => {
-        // Ignore repeated presses and browser shortcuts
-        if (
-            event.repeat ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.altKey ||
-            event.defaultPrevented
-        ) {
-            return;
-        }
-
-        const target = event.target;
-
-        // Preserve normal text input
-        if (
-            target.isContentEditable ||
-            target.closest("input:not([type='range']), textarea, select")
-        ) {
-            return;
-        }
-
-        const key = event.key.toLowerCase();
-
-        // Preserve native Space behavior on focused controls
-        if (
-            key === " " &&
-            target.closest("button, input, summary, a")
-        ) {
-            return;
-        }
-
-        const shortcuts = {
-            " ": "pause-button",
-            "d": "duck-pov-button",
-            "c": "compare-ducks-button",
-            "r": event.shiftKey
-                ? "reset-params-button"
-                : "reset-metrics-button"
-        };
-
-        if (key === "a") {
-            const panel = document.getElementById("parameter-panel");
-
-            panel.open = !panel.open;
-
-            event.preventDefault();
-        } else if (shortcuts[key]) {
-            document.getElementById(shortcuts[key]).click();
-
-            event.preventDefault();
-        }
-    });
 }
 
 
