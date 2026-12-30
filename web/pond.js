@@ -55,7 +55,7 @@ class PondRenderer {
     }
 
     createDotPattern() {
-        const spacing = Math.max(1, Math.round(0.35 * this.scale));
+        const spacing = Math.max(1, Math.round(0.33 * this.scale));
         const radius = 0.014 * this.scale;
 
         // Create a small repeating tile
