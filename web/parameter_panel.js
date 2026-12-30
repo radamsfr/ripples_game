@@ -174,15 +174,6 @@ class ParameterPanel {
     }
 
 
-    resetParameters(defaultValues) {
-        for (const [id, slider] of this.sliders) {
-            slider.value = defaultValues[id];
-
-            slider.dispatchEvent(new Event("input"));
-        }
-    }
-
-
     createResetButtons(onResetParams, onResetMetrics) {
         const container = document.createElement("div");
         container.className = "reset-controls";
@@ -204,6 +195,14 @@ class ParameterPanel {
         container.append(resetParamsButton, resetMetricsButton);
 
         this.container.appendChild(container);
+    }
+
+    resetParameters(defaultValues) {
+        for (const [id, slider] of this.sliders) {
+            slider.value = defaultValues[id];
+
+            slider.dispatchEvent(new Event("input"));
+        }
     }
 
 
