@@ -39,6 +39,7 @@
     --color-button: #eae7dd;
     --color-button-border: #b6b2a6;
     --color-button-hover: #dfdbcf;
+    --color-pond-hover: #3d7e80;
     --color-pond-dot: rgba(255, 255, 255, 0.18);
 
     --color-secondary-text: #666666;
@@ -86,7 +87,7 @@ button:disabled {
 
 .pond-controls button:hover:not(:disabled),
 .reset-controls button:hover:not(:disabled),
-.shortcut-button:hover:not(:disabled) {
+.shortcut-button:hover:not(:disabled):not([aria-pressed="true"]) {
     background-color: var(--color-button-hover);
 }
 
@@ -451,11 +452,18 @@ h1 {
 }
 
 .shortcut-button[aria-pressed="true"] {
+    background-color: var(--color-pond);
     border-color: var(--color-pond);
+    color: white;
 }
 
 .shortcut-button[aria-pressed="true"] kbd {
-    color: var(--color-pond);
+    color: white;
+}
+
+.shortcut-button[aria-pressed="true"]:hover:not(:disabled) {
+    background-color: var(--color-pond-hover);
+    border-color: var(--color-pond-hover);
 }
 
 
