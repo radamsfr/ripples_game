@@ -22,8 +22,12 @@ class PondRenderer {
             phantomFish: getColor("phantom-fish"),
             phantomOutline: getColor("phantom-outline"),
             uncertaintyFill: getColor("uncertainty-fill"),
-            uncertaintyOutline: getColor("uncertainty-outline")
+            uncertaintyOutline: getColor("uncertainty-outline"),
+            pondDot: getColor("pond-dot"),
         };
+
+        // Background texture
+        this.dotPattern = this.createDotPattern();
 
         // Visibility states
         this.fishIsVisible = true;
@@ -44,8 +48,48 @@ class PondRenderer {
         ];
     }
 
+    createDotPattern() {
+        const spacing = Math.max(1, Math.round(0.35 * this.scale));
+        const radius = 0.014 * this.scale;
+
+        // Create a small repeating tile
+        const tile = document.createElement("canvas");
+
+        tile.width = spacing;
+        tile.height = spacing;
+
+        const ctx = tile.getContext("2d");
+
+        // Draw a single dot
+        ctx.beginPath();
+
+        ctx.arc(
+            spacing / 2,
+            spacing / 2,
+            radius,
+            0,
+            2 * Math.PI
+        );
+
+        ctx.fillStyle = this.colors.pondDot;
+        ctx.fill();
+
+        return this.ctx.createPattern(tile, "repeat");
+    }
+
     drawBackground() {
+        // Pond color
         this.ctx.fillStyle = this.colors.pond;
+
+        this.ctx.fillRect(
+            0,
+            0,
+            this.canvas.width,
+            this.canvas.height
+        );
+
+        // Dotted texture
+        this.ctx.fillStyle = this.dotPattern;
 
         this.ctx.fillRect(
             0,

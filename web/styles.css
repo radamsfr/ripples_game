@@ -39,6 +39,7 @@
     --color-button: #eae7dd;
     --color-button-border: #b6b2a6;
     --color-button-hover: #dfdbcf;
+    --color-pond-dot: rgba(255, 255, 255, 0.18);
 
     --color-secondary-text: #666666;
 }
@@ -48,6 +49,17 @@ body {
     font-family: var(--font-technical);
     font-size: var(--font-size-body);
     background-color: var(--color-background);
+}
+
+body,
+#pond-app {
+    background-color: var(--color-background);
+    background-image: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.9) 1px,
+        transparent 1.5px
+    );
+    background-size: 22px 22px;
 }
 
 button,
