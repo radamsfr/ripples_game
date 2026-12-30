@@ -72,7 +72,7 @@ interactive.py    Interactive application entry point
 Clone the repository:
 
 ```bash
-git clone https://github.com/radamsfr/ripples_game.git
+git clone https://github.com/radamsfr/ripples-game.git
 cd ripples_game
 ```
 
