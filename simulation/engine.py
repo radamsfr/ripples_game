@@ -45,6 +45,7 @@ class RipplesSimulation:
         self.bubble_interval = 0.2
         self.num_total_bubbles = 10
         self.bubble_positions = []
+        self.bubble_timestamps = []
 
         # Autonomous trajectory configuration
         self.swimming_speed = 3.0
@@ -138,6 +139,7 @@ class RipplesSimulation:
                 return
 
             self.bubble_positions.append(bubble_measurement)
+            self.bubble_timestamps.append(self.simulation_time)
 
             # Measurement incorporation
             innovation_data = self.estimator.incorporate_measurement(bubble_measurement)
@@ -149,6 +151,7 @@ class RipplesSimulation:
 
         if len(self.bubble_positions) > self.num_total_bubbles:
             self.bubble_positions.pop(0)
+            self.bubble_timestamps.pop(0)
             
     def _update_metrics(self):
         estimated_position = self.estimator.estimated_position

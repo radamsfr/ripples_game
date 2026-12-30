@@ -6,6 +6,11 @@ class PondRenderer {
         this.pondSize = 10;
         this.scale = canvas.width / this.pondSize;
 
+        // Bubble ripple configuration
+        this.rippleDuration = 0.55;
+        this.rippleInitialRadius = 0.065;
+        this.rippleFinalRadius = 0.45;
+
         // Load color palette from CSS
         const styles = getComputedStyle(document.documentElement);
 
@@ -123,6 +128,31 @@ class PondRenderer {
         }
     }
 
+    drawBubbleRipple(position, age) {
+        const duration = this.rippleDuration;
+
+        if (age < 0 || age >= duration) {
+            return;
+        }
+
+        const progress = age / duration;
+
+        const initialRadius = this.rippleInitialRadius;
+        const finalRadius = this.rippleFinalRadius;
+
+        const radius = initialRadius + (finalRadius - initialRadius) * progress;
+
+        const opacity = 0.65 * (1 - progress);
+
+        this.ctx.save();
+
+        this.ctx.globalAlpha = opacity;
+
+        this.drawCircle(position, radius, this.colors.bubble, false);
+
+        this.ctx.restore();
+    }
+
     drawTarget(position) {
         const [x, y] = this.worldToCanvas(position);
 
@@ -192,6 +222,17 @@ class PondRenderer {
 
     render(snapshot) {
         this.drawBackground();
+
+        // Bubble ripples
+        if (!this.minimalMode) {
+            snapshot.bubble_positions.forEach((position, index) => {
+                const age =
+                    snapshot.simulation_time -
+                    snapshot.bubble_timestamps[index];
+
+                this.drawBubbleRipple(position, age);
+            });
+        }
 
         // Uncertainty ellipse
         if (

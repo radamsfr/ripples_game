@@ -34,6 +34,7 @@ def get_simulation_snapshot(simulation):
             bubble.tolist()
             for bubble in simulation.bubble_positions
         ],
+        "bubble_timestamps": simulation.bubble_timestamps,
         "uncertainty_ellipse": uncertainty_ellipse,
         "metrics": get_metric_values(simulation),
         "expected_nees": int(simulation.fish.state.size),
