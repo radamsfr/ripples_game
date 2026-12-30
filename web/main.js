@@ -305,7 +305,7 @@ function setupKeyboardShortcuts() {
 }
 
 
-async function main() {
+async function initializePond() {
     const output = document.getElementById("output");
 
     // Initialize Python
@@ -346,26 +346,188 @@ async function main() {
     const initialSnapshot = JSON.parse(result);
     renderer.render(initialSnapshot);
 
-    // Start the animation
-    startAnimation(pyodide, renderer, output, parameterPanel, initialSnapshot);
+    output.textContent = `Simulation time: ${initialSnapshot.simulation_time.toFixed(2)} s`;
 
-    // Initialize keyboard shortcuts
-    setupKeyboardShortcuts();
+    // Prepare the simulation animation
+    return () => {
+        startAnimation(
+            pyodide,
+            renderer,
+            output,
+            parameterPanel,
+            initialSnapshot
+        );
+    };
+}
+
+
+async function revealPond(x, y) {
+    const pondApp = document.getElementById("pond-app");
+
+    pondApp.hidden = false;
+
+    // Radius required to cover the entire viewport
+    const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+    );
+
+    const duration = 1200;
+    const easing = "ease-out";
+
+    // Reveal the pond from the click position
+    const animation = pondApp.animate(
+        [
+            { clipPath: `circle(0px at ${x}px ${y}px)` },
+            { clipPath: `circle(${radius}px at ${x}px ${y}px)` }
+        ],
+        {
+            duration,
+            delay: 250,
+            easing,
+            fill: "both"
+        }
+    );
+
+    // Create staggered ripple rings
+    const ripples = [];
+
+    for (let i = 0; i < 3; i++) {
+        const ripple = document.createElement("div");
+
+        ripple.className = "entry-ripple";
+
+        Object.assign(ripple.style, {
+            left: `${x}px`,
+            top: `${y}px`,
+            width: `${radius * 2}px`,
+            height: `${radius * 2}px`
+        });
+
+        document.body.appendChild(ripple);
+
+        const rippleAnimation = ripple.animate(
+            [
+                {
+                    transform: "translate(-50%, -50%) scale(0)",
+                    opacity: 1
+                },
+                {
+                    opacity: 0.85,
+                    offset: 0.7
+                },
+                {
+                    transform: "translate(-50%, -50%) scale(1)",
+                    opacity: 0
+                }
+            ],
+            {
+                duration,
+                delay: i * 150,
+                easing,
+                fill: "both"
+            }
+        );
+
+        ripples.push({ ripple, rippleAnimation });
+    }
+
+    // Soften the intro text as the ripple expands
+    const introElements = document.querySelectorAll(
+        "#intro-title, .intro-description, #enter-pond-button"
+    );
+
+    const textAnimations = Array.from(introElements).map(element =>
+        element.animate(
+            [
+                {
+                    filter: "blur(0px)",
+                    opacity: 1
+                },
+                {
+                    filter: "blur(5px)",
+                    opacity: 0.7,
+                    offset: 0.5
+                },
+                {
+                    filter: "blur(10px)",
+                    opacity: 0
+                }
+            ],
+            {
+                duration: 800,
+                easing: "ease-out",
+                fill: "forwards"
+            }
+        )
+    );
+
+    await Promise.all([
+        animation.finished,
+        ...ripples.map(({ rippleAnimation }) =>
+            rippleAnimation.finished
+        ),
+        ...textAnimations.map(animation =>
+            animation.finished
+        )
+    ]);
+
+    document.getElementById("intro-screen").hidden = true;
+
+    animation.cancel();
+
+    ripples.forEach(({ ripple }) => ripple.remove());
+    textAnimations.forEach(animation => animation.cancel());
 }
 
 
 function setupIntroScreen() {
     const introScreen = document.getElementById("intro-screen");
+    const enterButton = document.getElementById("enter-pond-button");
     const pondApp = document.getElementById("pond-app");
 
-    introScreen.addEventListener("click", () => {
-        introScreen.hidden = true;
-        pondApp.hidden = false;
+    // Initialize the pond in the background
+    let pondIsReady = false;
 
-        main().catch(error => {
+    const pondReady = initializePond().then(
+        start => {
+            pondIsReady = true;
+            return { start };
+        },
+        error => ({ error })
+    );
+
+    introScreen.addEventListener("click", async (event) => {
+        const x = event.detail === 0
+            ? window.innerWidth / 2
+            : event.clientX;
+
+        const y = event.detail === 0
+            ? window.innerHeight / 2
+            : event.clientY;
+
+        if (!pondIsReady) {
+            enterButton.textContent = "loading the pond...";
+        }
+        enterButton.disabled = true;
+
+        const { start, error } = await pondReady;
+
+        if (error) {
             console.error(error);
-            document.getElementById("output").textContent = error.message;
-        });
+            enterButton.textContent = "Unable to load. Please refresh.";
+            return;
+        }
+
+        start();
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            introScreen.hidden = true;
+            pondApp.hidden = false;
+        } else {
+            await revealPond(x, y);
+        }
+
     }, { once: true });
 }
 
