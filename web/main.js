@@ -89,7 +89,7 @@ function setupPondControls(renderer) {
 }
 
 
-function setupKeyboardShortcuts(renderer) {
+function setupKeyboardShortcuts() {
     document.addEventListener("keydown", (event) => {
         // Ignore repeated presses and browser shortcuts
         if (
@@ -374,7 +374,7 @@ async function initializePond() {
             initialSnapshot
         );
 
-        setupKeyboardShortcuts(renderer);
+        setupKeyboardShortcuts();
     };
 }
 
