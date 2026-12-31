@@ -29,10 +29,16 @@ class PondRenderer {
             uncertaintyFill: getColor("uncertainty-fill"),
             uncertaintyOutline: getColor("uncertainty-outline"),
             pondDot: getColor("pond-dot"),
+            lilyPad: getColor("lily-pad"),
+            lilyPadOutline: getColor("lily-pad-outline"),
         };
 
         // Background texture
         this.dotPattern = this.createDotPattern();
+
+        // Decorative lily pads
+        this.lilyPadScale = 1.35;
+        this.lilyPads = this.initializeLilyPads();
 
         // Visibility states
         this.fishIsVisible = true;
@@ -83,6 +89,30 @@ class PondRenderer {
         return this.ctx.createPattern(tile, "repeat");
     }
 
+    initializeLilyPads() {
+        const lilyPads = [
+            { position: [0.55, 9.20], radius: 0.55 },
+            { position: [1.35, 9.55], radius: 0.36 },
+            { position: [0.33, 8.25], radius: 0.31 },
+
+            { position: [9.20, 8.85], radius: 0.47 },
+            { position: [9.55, 8.10], radius: 0.30 },
+
+            { position: [0.75, 0.85], radius: 0.47 },
+
+            { position: [8.65, 0.55], radius: 0.53 },
+            { position: [9.55, 1.20], radius: 0.39 },
+            { position: [7.80, 0.28], radius: 0.36 }
+        ];
+
+        // Randomize lily pad orientations
+        for (const lilyPad of lilyPads) {
+            lilyPad.rotation = Math.random() * 2 * Math.PI;
+        }
+
+        return lilyPads;
+    }
+
     drawBackground() {
         // Pond color
         this.ctx.fillStyle = this.colors.pond;
@@ -125,6 +155,25 @@ class PondRenderer {
             this.ctx.strokeStyle = color;
             this.ctx.lineWidth = 1;
             this.ctx.stroke();
+        }
+    }
+
+    drawLilyPads() {
+        for (const { position, radius } of this.lilyPads) {
+            const scaledRadius = radius * this.lilyPadScale;
+
+            this.drawCircle(
+                position,
+                scaledRadius,
+                this.colors.lilyPad
+            );
+
+            this.drawCircle(
+                position,
+                scaledRadius,
+                this.colors.lilyPadOutline,
+                false
+            );
         }
     }
 
@@ -221,6 +270,7 @@ class PondRenderer {
     }
 
     render(snapshot) {
+        // Render in reverse Z order
         this.drawBackground();
 
         // Bubble ripples
@@ -258,6 +308,11 @@ class PondRenderer {
         // True fish
         if (this.fishIsVisible) {
             this.drawCircle(snapshot.fish_position, 0.14, this.colors.fish);
+        }
+
+        // Decorative lily pads
+        if (!this.minimalMode) {
+            this.drawLilyPads();
         }
 
         // Baseline duck
