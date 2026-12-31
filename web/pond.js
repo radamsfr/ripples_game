@@ -31,6 +31,8 @@ class PondRenderer {
             pondDot: getColor("pond-dot"),
             lilyPad: getColor("lily-pad"),
             lilyPadOutline: getColor("lily-pad-outline"),
+            rock: getColor("rock"),
+            rockOutline: getColor("rock-outline"),
         };
 
         // Background texture
@@ -39,6 +41,10 @@ class PondRenderer {
         // Decorative lily pads
         this.lilyPadScale = 1.35;
         this.lilyPads = this.initializeLilyPads();
+
+        // Decorative rocks
+        this.rockScale = 1.0;
+        this.rocks = this.initializeRocks();
 
         // Visibility states
         this.fishIsVisible = true;
@@ -113,6 +119,29 @@ class PondRenderer {
         return lilyPads;
     }
 
+    initializeRocks() {
+        const rocks = [
+            { position: [0.08, 6.30], radiusX: 0.42, radiusY: 0.28 },
+            { position: [0.42, 5.92], radiusX: 0.25, radiusY: 0.17 },
+
+            { position: [4.83, 9.92], radiusX: 0.50, radiusY: 0.28 },
+            { position: [5.47, 9.78], radiusX: 0.25, radiusY: 0.17 },
+
+            { position: [9.78, 3.80], radiusX: 0.44, radiusY: 0.28 },
+            { position: [9.50, 3.28], radiusX: 0.25, radiusY: 0.17 },
+
+            { position: [3.00, 0.14], radiusX: 0.47, radiusY: 0.31 },
+            { position: [3.61, 0.08], radiusX: 0.25, radiusY: 0.17 }
+        ];
+
+        // Randomize rock orientations
+        for (const rock of rocks) {
+            rock.rotation = Math.random() * 2 * Math.PI;
+        }
+
+        return rocks;
+    }
+
     drawBackground() {
         // Pond color
         this.ctx.fillStyle = this.colors.pond;
@@ -174,6 +203,35 @@ class PondRenderer {
                 this.colors.lilyPadOutline,
                 false
             );
+        }
+    }
+
+    drawRocks() {
+        for (const { position, radiusX, radiusY, rotation } of this.rocks) {
+            const [x, y] = this.worldToCanvas(position);
+
+            this.ctx.save();
+
+            this.ctx.beginPath();
+
+            this.ctx.ellipse(
+                x,
+                y,
+                radiusX * this.rockScale * this.scale,
+                radiusY * this.rockScale * this.scale,
+                rotation,
+                0,
+                2 * Math.PI
+            );
+
+            this.ctx.fillStyle = this.colors.rock;
+            this.ctx.fill();
+
+            this.ctx.strokeStyle = this.colors.rockOutline;
+            this.ctx.lineWidth = 1;
+            this.ctx.stroke();
+
+            this.ctx.restore();
         }
     }
 
@@ -310,8 +368,9 @@ class PondRenderer {
             this.drawCircle(snapshot.fish_position, 0.14, this.colors.fish);
         }
 
-        // Decorative lily pads
+        // Decorative pond elements
         if (!this.minimalMode) {
+            this.drawRocks();
             this.drawLilyPads();
         }
 
