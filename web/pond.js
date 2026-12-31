@@ -188,21 +188,40 @@ class PondRenderer {
     }
 
     drawLilyPads() {
-        for (const { position, radius } of this.lilyPads) {
-            const scaledRadius = radius * this.lilyPadScale;
+        const sinusAngle = Math.PI / 4;
 
-            this.drawCircle(
-                position,
+        for (const { position, radius, rotation } of this.lilyPads) {
+            const [x, y] = this.worldToCanvas(position);
+
+            const scaledRadius =
+                radius * this.lilyPadScale * this.scale;
+
+            this.ctx.save();
+
+            this.ctx.translate(x, y);
+            this.ctx.rotate(rotation);
+
+            this.ctx.beginPath();
+            this.ctx.moveTo(0, 0);
+
+            this.ctx.arc(
+                0,
+                0,
                 scaledRadius,
-                this.colors.lilyPad
+                sinusAngle / 2,
+                2 * Math.PI - sinusAngle / 2
             );
 
-            this.drawCircle(
-                position,
-                scaledRadius,
-                this.colors.lilyPadOutline,
-                false
-            );
+            this.ctx.closePath();
+
+            this.ctx.fillStyle = this.colors.lilyPad;
+            this.ctx.fill();
+
+            this.ctx.strokeStyle = this.colors.lilyPadOutline;
+            this.ctx.lineWidth = 1;
+            this.ctx.stroke();
+
+            this.ctx.restore();
         }
     }
 

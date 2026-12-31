@@ -188,6 +188,11 @@ h1,
    Landing Page Decorations
    ================================================== */
 
+.landing-svg-definitions {
+    position: absolute;
+    pointer-events: none;
+}
+
 .landing-decorations {
     position: absolute;
     inset: 0;
@@ -196,12 +201,18 @@ h1,
     z-index: 0;
 }
 
+/* Decorative lily pads */
 .landing-lily-pad {
     position: absolute;
     aspect-ratio: 1;
-    background-color: var(--color-lily-pad);
-    border: 2px solid var(--color-lily-pad-outline);
-    border-radius: 50%;
+}
+
+.landing-lily-shape {
+    fill: var(--color-lily-pad);
+    stroke: var(--color-lily-pad-outline);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
 }
 
 .landing-lily-cluster {
@@ -225,18 +236,21 @@ h1,
     width: 70%;
     top: 0;
     left: 0;
+    transform: rotate(35deg);
 }
 
 .landing-lily-pad:nth-child(2) {
     width: 45%;
     top: 10%;
     left: 62%;
+    transform: rotate(125deg);
 }
 
 .landing-lily-pad:nth-child(3) {
     width: 38%;
     top: 66%;
     left: 15%;
+    transform: rotate(-60deg);
 }
 
 /* Decorative water ripples */
@@ -269,6 +283,7 @@ h1,
     transform: rotate(-30deg);
 }
 
+/* Decorative Bubbles */
 .landing-bubble-cluster {
     position: absolute;
     width: 65px;
@@ -277,9 +292,20 @@ h1,
 
 .landing-bubble {
     position: absolute;
-    border: 2px solid var(--color-pond);
-    border-radius: 47% 53% 48% 52%;
     opacity: 0.75;
+}
+
+.landing-bubble-outline,
+.landing-bubble-highlight {
+    fill: none;
+    stroke: var(--color-pond);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.landing-bubble-highlight {
+    opacity: 0.7;
 }
 
 .landing-bubble:nth-child(1) {
@@ -306,22 +332,6 @@ h1,
     right: 14%;
 }
 
-.landing-bubble::before {
-    content: "";
-    position: absolute;
-    inset: 3px;
-
-    border: 2px solid transparent;
-    border-top-color: var(--color-pond);
-    border-radius: 50%;
-
-    transform: rotate(-45deg);
-    opacity: 0.7;
-}
-
-.landing-bubble:nth-child(2)::before {
-    inset: 2px;
-}
 
 /* ==================================================
    Header
