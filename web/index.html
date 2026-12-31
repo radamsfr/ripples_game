@@ -18,6 +18,81 @@
 <body>
     <!-- Introduction screen -->
     <section id="intro-screen" aria-labelledby="intro-title">
+        <!-- Decorative water ripples -->
+        <svg class="landing-water-ripple left-ripple"
+            viewBox="0 0 300 300">
+            <defs>
+                <g id="water-ripple-shape">
+                    <path d="
+                        M 150 35
+                        C 185 31 217 48 237 77
+                        S 271 130 265 165
+                        S 245 222 211 244
+                        S 151 271 116 260
+                        S 56 230 43 196
+                        S 26 132 45 98
+                        S 110 32 150 35 Z
+                    "/>
+                </g>
+            </defs>
+
+            <use href="#water-ripple-shape" opacity="0.45"/>
+            <use href="#water-ripple-shape"
+                transform="translate(30 30) scale(0.8)"
+                opacity="0.65"/>
+            <use href="#water-ripple-shape"
+                transform="translate(60 60) scale(0.6)"
+                opacity="0.85"/>
+        </svg>
+
+        <svg class="landing-water-ripple top-right-ripple"
+            viewBox="0 0 300 300">
+            <use href="#water-ripple-shape" opacity="0.45"/>
+            <use href="#water-ripple-shape"
+                transform="translate(30 30) scale(0.8)"
+                opacity="0.65"/>
+            <use href="#water-ripple-shape"
+                transform="translate(60 60) scale(0.6)"
+                opacity="0.85"/>
+        </svg>
+
+        <svg class="landing-water-ripple bottom-ripple"
+            viewBox="0 0 300 300">
+            <use href="#water-ripple-shape" opacity="0.45"/>
+            <use href="#water-ripple-shape"
+                transform="translate(30 30) scale(0.8)"
+                opacity="0.65"/>
+            <use href="#water-ripple-shape"
+                transform="translate(60 60) scale(0.6)"
+                opacity="0.85"/>
+        </svg>
+
+        <!-- Decorative bubbles -->
+        <div class="landing-bubble-cluster top-bubbles">
+            <span class="landing-bubble"></span>
+            <span class="landing-bubble"></span>
+        </div>
+
+        <div class="landing-bubble-cluster bottom-bubbles">
+            <span class="landing-bubble"></span>
+            <span class="landing-bubble"></span>
+        </div>
+
+        <!-- Decorative lily pads -->
+        <div class="landing-decorations" aria-hidden="true">
+            <div class="landing-lily-cluster top-left">
+                <span class="landing-lily-pad"></span>
+                <span class="landing-lily-pad"></span>
+                <span class="landing-lily-pad"></span>
+            </div>
+
+            <div class="landing-lily-cluster bottom-right">
+                <span class="landing-lily-pad"></span>
+                <span class="landing-lily-pad"></span>
+                <span class="landing-lily-pad"></span>
+            </div>
+        </div>
+
         <h1 id="intro-title">Ripples</h1>
 
         <p class="intro-description">
