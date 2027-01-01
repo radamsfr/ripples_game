@@ -868,6 +868,8 @@ h1 {
     .app-layout {
         grid-template-columns: minmax(0, 600px);
         justify-content: center;
+        padding-bottom: 48px;
+        padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
     }
 
     .pond-section {
