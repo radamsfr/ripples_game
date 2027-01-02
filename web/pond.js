@@ -350,17 +350,16 @@ class PondRenderer {
         // Render in reverse Z order
         this.drawBackground();
 
-        // Bubble ripples
-        if (!this.minimalMode) {
-            snapshot.bubble_positions.forEach((position, index) => {
-                const age =
-                    snapshot.simulation_time -
-                    snapshot.bubble_timestamps[index];
-
-                this.drawBubbleRipple(position, age);
-            });
+        // Target position
+        if (this.fishIsVisible) {
+            this.drawTarget(snapshot.target_position);
         }
-
+        
+        // True fish
+        if (this.fishIsVisible) {
+            this.drawCircle(snapshot.fish_position, 0.14, this.colors.fish);
+        }
+        
         // Uncertainty ellipse
         if (
             snapshot.estimated_position !== null &&
@@ -372,19 +371,25 @@ class PondRenderer {
             );
         }
 
+        // Estimated fish
+        if (snapshot.estimated_position !== null) {
+            this.drawPhantomFish(snapshot.estimated_position);
+        }
+        
         // Bubbles
         for (const bubble of snapshot.bubble_positions) {
             this.drawCircle(bubble, 0.065, this.colors.bubble, false);
         }
 
-        // Estimated fish
-        if (snapshot.estimated_position !== null) {
-            this.drawPhantomFish(snapshot.estimated_position);
-        }
+        // Bubble ripples
+        if (!this.minimalMode) {
+            snapshot.bubble_positions.forEach((position, index) => {
+                const age =
+                    snapshot.simulation_time -
+                    snapshot.bubble_timestamps[index];
 
-        // True fish
-        if (this.fishIsVisible) {
-            this.drawCircle(snapshot.fish_position, 0.14, this.colors.fish);
+                this.drawBubbleRipple(position, age);
+            });
         }
 
         // Decorative pond elements
@@ -401,9 +406,5 @@ class PondRenderer {
         // Kalman duck
         this.drawCircle(snapshot.duck_position, 0.16, this.colors.kalmanDuck);
 
-        // Target position
-        if (this.fishIsVisible) {
-            this.drawTarget(snapshot.target_position);
-        }
     }
 }
